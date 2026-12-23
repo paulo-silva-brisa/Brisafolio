@@ -1,0 +1,395 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+
+  /* Exact colors from the brisafólio HTML + subtle logo blue accents */
+  --color-brisa-orange: #FF5A00;
+  --color-brisa-orangeDeep: #E64D00;
+  --color-brisa-orangeLight: #FF7A2F;
+  --color-brisa-orangeSoft: #FFF3EB;
+  --color-brisa-orangeBorder: #FFD9C2;
+  --color-brisa-cream: #F8FAFC;
+  --color-brisa-navy: #0B1E3F;
+  --color-brisa-navySoft: #132F63;
+  --color-brisa-blue: #1D549B;
+  --color-brisa-blueLight: #3B76BF;
+  --color-brisa-blueSoft: #EEF4FC;
+  --color-brisa-blueBorder: #C9DCF3;
+
+  /* Shadows */
+  --shadow-warm: 0 6px 24px -4px rgba(11, 30, 63, 0.06);
+  --shadow-warm-hover: 0 14px 32px -6px rgba(255, 90, 0, 0.14);
+  --shadow-blue-soft: 0 10px 26px -6px rgba(29, 84, 155, 0.16);
+  --shadow-orange-glow: 0 10px 26px -6px rgba(255, 90, 0, 0.34);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #f6f8fc;
+    color: #0b1e3f;
+    scroll-behavior: smooth;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #ff5a00;
+    outline-offset: 2px;
+  }
+
+  input[type="range"] {
+    accent-color: #ff5a00;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------- Accessibility Modes ---------------- */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  background: #ff5a00;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.125rem;
+  border-radius: 9999px;
+  box-shadow: 0 12px 28px -6px rgba(7, 19, 36, 0.55);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 14px;
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Comfortable / Readable Font Mode */
+html[data-a11y-readable="true"] body,
+html[data-a11y-readable="true"] .font-display {
+  font-family: "Atkinson Hyperlegible", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
+  letter-spacing: 0.025em;
+  word-spacing: 0.08em;
+  line-height: 1.65;
+}
+
+/* Reduced Motion Toggle */
+html[data-a11y-motion="reduce"] *,
+html[data-a11y-motion="reduce"] *::before,
+html[data-a11y-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Strong Focus & Underlined Links */
+html[data-a11y-focus="strong"] a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+}
+
+html[data-a11y-focus="strong"] button:focus-visible,
+html[data-a11y-focus="strong"] a:focus-visible,
+html[data-a11y-focus="strong"] input:focus-visible,
+html[data-a11y-focus="strong"] select:focus-visible,
+html[data-a11y-focus="strong"] textarea:focus-visible {
+  outline: 3px solid #ff5a00 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(11, 30, 63, 0.22) !important;
+}
+
+/* High Contrast Mode */
+html[data-a11y-contrast="high"] {
+  filter: contrast(1.18);
+}
+
+html[data-a11y-contrast="high"] body {
+  background-color: #ffffff !important;
+  color: #050d1a !important;
+}
+
+html[data-a11y-contrast="high"] .text-slate-400,
+html[data-a11y-contrast="high"] .text-slate-500,
+html[data-a11y-contrast="high"] .text-slate-600 {
+  color: #1e293b !important;
+}
+
+html[data-a11y-contrast="high"] .border-\[\#E2E8F2\],
+html[data-a11y-contrast="high"] .border-\[\#C9DCF3\],
+html[data-a11y-contrast="high"] .border-\[\#FFD9C2\] {
+  border-color: #0b1e3f !important;
+}
+
+/* Grayscale Mode */
+html[data-a11y-grayscale="true"] body {
+  filter: grayscale(1);
+}
+
+html[data-a11y-grayscale="true"][data-a11y-contrast="high"] body {
+  filter: grayscale(1) contrast(1.2);
+}
+
+/* Keep grayscale clean without stacking double filter on html */
+html[data-a11y-grayscale="true"][data-a11y-contrast="high"] {
+  filter: none;
+}
+
+/* ---------------- Dark Mode Theme ---------------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #060e1c;
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .bg-\[\#F6F8FC\] {
+  background-color: #060e1c !important;
+  color: #f1f5f9 !important;
+}
+
+/* Main cards, modals, drawers & white buttons */
+html[data-theme="dark"] .bg-white:not(.keep-light-tile),
+html[data-theme="dark"] .bg-white\/95:not(.keep-light-tile),
+html[data-theme="dark"] .bg-white\/90:not(.keep-light-tile) {
+  background-color: #0d1b32 !important;
+  color: #f1f5f9;
+}
+
+/* Secondary soft neutral surfaces */
+html[data-theme="dark"] .bg-\[\#FAFBFD\],
+html[data-theme="dark"] .bg-\[\#F8FAFC\],
+html[data-theme="dark"] .bg-\[\#F4F7FC\],
+html[data-theme="dark"] .bg-\[\#F4F8FE\],
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-slate-100 {
+  background-color: #132544 !important;
+}
+
+html[data-theme="dark"] .bg-slate-200 {
+  background-color: #1e355a !important;
+}
+
+html[data-theme="dark"] .bg-slate-300 {
+  background-color: #334e78 !important;
+}
+
+/* Soft tinted blue & orange surfaces */
+html[data-theme="dark"] .bg-\[\#EEF4FC\],
+html[data-theme="dark"] .bg-\[\#DCE7F6\] {
+  background-color: #132a4f !important;
+}
+
+html[data-theme="dark"] .bg-\[\#FFF3EB\],
+html[data-theme="dark"] .bg-\[\#FFF9F5\],
+html[data-theme="dark"] .bg-\[\#FFE8D8\]\/60 {
+  background-color: #2b1811 !important;
+}
+
+html[data-theme="dark"] .from-\[\#FFF3EB\],
+html[data-theme="dark"] .to-\[\#FFF3EB\],
+html[data-theme="dark"] .via-\[\#FFF9F5\] {
+  --tw-gradient-from: #2b1811 !important;
+  --tw-gradient-via: #21130e !important;
+  --tw-gradient-to: #2b1811 !important;
+}
+
+html[data-theme="dark"] .to-\[\#FFE8D8\]\/60 {
+  --tw-gradient-to: rgba(68, 33, 18, 0.72) !important;
+}
+
+/* Status soft tints */
+html[data-theme="dark"] .bg-emerald-50,
+html[data-theme="dark"] .bg-emerald-50\/80,
+html[data-theme="dark"] .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+}
+
+html[data-theme="dark"] .bg-rose-50,
+html[data-theme="dark"] .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+
+html[data-theme="dark"] .bg-amber-50,
+html[data-theme="dark"] .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+
+/* Keep crisp dark hover states */
+html[data-theme="dark"] .hover\:bg-\[\#F8FAFC\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FAFBFD\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#EEF4FC\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#DCE7F6\]:hover {
+  background-color: #193156 !important;
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#FFF3EB\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FFF3EB\]\/60:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FFF3EB\]\/70:hover {
+  background-color: #361d12 !important;
+}
+
+/* Borders */
+html[data-theme="dark"] .border-\[\#E2E8F2\],
+html[data-theme="dark"] .border-\[\#EEF2F8\],
+html[data-theme="dark"] .border-\[\#DCE5F2\],
+html[data-theme="dark"] .border-\[\#DCE7F6\],
+html[data-theme="dark"] .border-slate-100,
+html[data-theme="dark"] .border-slate-200 {
+  border-color: #1f3454 !important;
+}
+
+html[data-theme="dark"] .divide-\[\#EEF2F8\] > :not(:last-child) {
+  border-color: #1a2d49 !important;
+}
+
+html[data-theme="dark"] .border-\[\#C9DCF3\] {
+  border-color: #294978 !important;
+}
+
+html[data-theme="dark"] .border-\[\#FFD9C2\],
+html[data-theme="dark"] .border-\[\#FFD9C2\]\/80 {
+  border-color: #6b3216 !important;
+}
+
+html[data-theme="dark"] .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html[data-theme="dark"] .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+/* Text colors (excluding buttons/badges with white text on vivid backgrounds) */
+html[data-theme="dark"] .text-\[\#0B1E3F\]:not(.keep-dark-text) {
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .text-slate-700,
+html[data-theme="dark"] .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .text-slate-400 {
+  color: #7e93b0 !important;
+}
+
+html[data-theme="dark"] .text-\[\#1D549B\] {
+  color: #7cb0f0 !important;
+}
+
+html[data-theme="dark"] .text-\[\#E64D00\] {
+  color: #ff8a47 !important;
+}
+
+html[data-theme="dark"] .text-emerald-700,
+html[data-theme="dark"] .text-emerald-600 {
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .text-rose-700,
+html[data-theme="dark"] .text-rose-600 {
+  color: #fda4af !important;
+}
+
+/* Inputs, selects & textareas */
+html[data-theme="dark"] input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #10203a !important;
+  color: #f1f5f9 !important;
+  border-color: #274066 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #7e93b0 !important;
+}
+
+/* Recharts dark adaptation */
+html[data-theme="dark"] .recharts-cartesian-grid line {
+  stroke: #1f3354 !important;
+}
+
+html[data-theme="dark"] .recharts-text tspan {
+  fill: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .recharts-legend-item-text {
+  color: #cbd5e1 !important;
+}
+
+/* Dark header refinement */
+html[data-theme="dark"] header {
+  background-color: #040b17 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Hero badge keeping bright readability */
+html[data-theme="dark"] .keep-light-tile {
+  background-color: #ffffff !important;
+}
+
+/* Dark mode + High contrast synergy */
+html[data-theme="dark"][data-a11y-contrast="high"] body,
+html[data-theme="dark"][data-a11y-contrast="high"] .bg-\[\#F6F8FC\] {
+  background-color: #02060f !important;
+}
+
+html[data-theme="dark"][data-a11y-contrast="high"] .bg-white:not(.keep-light-tile) {
+  background-color: #081224 !important;
+  border-color: #4f79b8 !important;
+}

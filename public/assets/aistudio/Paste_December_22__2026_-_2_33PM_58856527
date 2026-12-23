@@ -1,0 +1,1748 @@
+Paste December 22, 2026 - 2:31PM
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>brisafólio — Portfólio & Trabalhos Selecionados</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                    },
+                    colors: {
+                        brisa: {
+                            orange: '#FF5A00',
+                            orangeDeep: '#E64D00',
+                            orangeLight: '#FF7A2F',
+                            orangeSoft: '#FFF3EB',
+                            orangeBorder: '#FFD9C2',
+                            cream: '#F8FAFC',
+                            navy: '#0B1E3F',
+                            navySoft: '#132F63',
+                        }
+                    },
+                    boxShadow: {
+                        'warm': '0 4px 20px -2px rgba(11, 30, 63, 0.05)',
+                        'warm-hover': '0 12px 28px -4px rgba(255, 90, 0, 0.14)',
+                        'orange-glow': '0 8px 24px -6px rgba(255, 90, 0, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8FAFC;
+            color: #0B1E3F;
+        }
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        input[type="range"] {
+            accent-color: #FF5A00;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row antialiased selection:bg-brisa-orange/20 selection:text-brisa-navy">
+
+    <!-- Sidebar Desktop em Branco Limpo com Destaques em Laranja e Azul Escuro -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 bg-white text-brisa-navy shrink-0 min-h-screen sticky top-0 h-screen justify-between border-r border-slate-200 z-30">
+        <div>
+            <!-- Brand Header com Logo Vetorial -->
+            <div class="p-6 border-b border-slate-100">
+                <a href="#" onclick="switchTab('dashboard')" class="flex items-center gap-3 group">
+                    <div class="w-12 h-12 rounded-2xl bg-brisa-orangeSoft border border-brisa-orangeBorder flex items-center justify-center shadow-sm shrink-0 group-hover:scale-105 transition-transform">
+                        <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 41C24 41 34 37 49 21C43 38 32 49 18 53L12 41Z" fill="#0B1E3F"/>
+                            <path d="M10 31C23 31 35 28 52 14C44 29 32 38 15 41L10 31Z" fill="#FF7A2F"/>
+                            <path d="M13 21C25 22 36 19 52 10C43 22 31 29 17 31L13 21Z" fill="#FF5A00"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="font-display text-2xl font-bold leading-none tracking-tight text-brisa-orange">
+                            brisa<span class="text-brisa-navy">fólio</span>
+                        </div>
+                        <div class="text-[8.5px] font-bold tracking-[0.11em] text-brisa-orange mt-1.5 uppercase">
+                            Portfólio & Trabalhos Selecionados
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Navegação Principal -->
+            <nav class="p-4 space-y-1.5 mt-2">
+                <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-brisa-orange to-brisa-orangeDeep text-white shadow-orange-glow">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    Visão Geral
+                </button>
+                <button data-tab="allocation" onclick="switchTab('allocation')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-brisa-navySoft hover:bg-brisa-orangeSoft hover:text-brisa-orange transition-all">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    Alocação (100% Max)
+                </button>
+                <button data-tab="projects" onclick="switchTab('projects')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-brisa-navySoft hover:bg-brisa-orangeSoft hover:text-brisa-orange transition-all">
+                    <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+                    Equipes & Projetos
+                </button>
+                <button data-tab="members" onclick="switchTab('members')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-brisa-navySoft hover:bg-brisa-orangeSoft hover:text-brisa-orange transition-all">
+                    <i data-lucide="id-card" class="w-5 h-5"></i>
+                    Integrantes
+                </button>
+                <button data-tab="notes" onclick="switchTab('notes')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-brisa-navySoft hover:bg-brisa-orangeSoft hover:text-brisa-orange transition-all">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    Notas Rápidas
+                    <span class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-brisa-navy text-white">Novo</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Rodapé da Sidebar em Azul Escuro Estrutural -->
+        <div class="p-4 m-4 rounded-2xl bg-brisa-navy text-white shadow-md space-y-3">
+            <div class="flex items-center gap-2 text-xs font-bold text-brisa-orangeLight uppercase tracking-wider">
+                <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                Hackathon Férias
+            </div>
+            <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between text-slate-300">
+                    <span>Parada de código</span>
+                    <span class="font-bold text-white bg-brisa-navySoft px-2 py-0.5 rounded">06 Dez</span>
+                </div>
+                <div class="flex items-center justify-between text-slate-300">
+                    <span>Apresentação em banca</span>
+                    <span class="font-bold text-white bg-brisa-orange px-2 py-0.5 rounded">08 Dez</span>
+                </div>
+            </div>
+            <div class="pt-2 border-t border-white/10 flex items-center gap-2 text-[11px] text-slate-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <span>Suporte: <strong class="text-white">César</strong></span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Header Mobile em Branco Limpo com Destaque Laranja e Azul -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <a href="#" onclick="switchTab('dashboard')" class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-brisa-orangeSoft border border-brisa-orangeBorder flex items-center justify-center shadow-sm">
+                <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 41C24 41 34 37 49 21C43 38 32 49 18 53L12 41Z" fill="#0B1E3F"/>
+                    <path d="M10 31C23 31 35 28 52 14C44 29 32 38 15 41L10 31Z" fill="#FF7A2F"/>
+                    <path d="M13 21C25 22 36 19 52 10C43 22 31 29 17 31L13 21Z" fill="#FF5A00"/>
+                </svg>
+            </div>
+            <span class="font-display text-xl font-bold tracking-tight text-brisa-orange">
+                brisa<span class="text-brisa-navy">fólio</span>
+            </span>
+        </a>
+        <button onclick="openNewProjectModal()" class="px-3.5 py-2 rounded-full bg-brisa-orange text-white hover:bg-brisa-orangeDeep text-xs font-bold flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Projeto
+        </button>
+    </header>
+
+    <!-- Tabs Mobile -->
+    <nav class="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar sticky top-[60px] z-20">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-nav-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-brisa-orange text-white">Visão Geral</button>
+        <button data-tab="allocation" onclick="switchTab('allocation')" class="mobile-nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-brisa-navySoft">Alocação (100%)</button>
+        <button data-tab="projects" onclick="switchTab('projects')" class="mobile-nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-brisa-navySoft">Projetos</button>
+        <button data-tab="members" onclick="switchTab('members')" class="mobile-nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-brisa-navySoft">Integrantes</button>
+        <button data-tab="notes" onclick="switchTab('notes')" class="mobile-nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-brisa-navySoft">Notas Rápidas</button>
+    </nav>
+
+    <!-- Área de Conteúdo Principal -->
+    <main class="flex-1 flex flex-col min-w-0">
+        <!-- Barra Superior -->
+        <div class="bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-0 z-10 lg:static">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <h1 id="pageTitle" class="font-display text-xl sm:text-2xl font-bold text-brisa-navy">Visão Geral</h1>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brisa-orangeSoft text-brisa-orangeDeep border border-brisa-orangeBorder text-xs font-semibold">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    Dados estritamente fictícios
+                </span>
+            </div>
+            <div class="hidden lg:flex items-center gap-3">
+                <button onclick="switchTab('notes')" class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:border-brisa-orange hover:text-brisa-orange text-brisa-navy text-sm font-semibold flex items-center gap-2 transition-colors">
+                    <i data-lucide="file-text" class="w-4 h-4 text-brisa-orange"></i>
+                    Notas rápidas
+                </button>
+                <button onclick="openNewProjectModal()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-brisa-orange to-brisa-orangeDeep hover:brightness-105 text-white text-sm font-bold flex items-center gap-2 shadow-orange-glow transition-all active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Novo Projeto
+                </button>
+            </div>
+        </div>
+
+        <!-- Container das Views -->
+        <div class="p-4 sm:p-8 max-w-7xl w-full mx-auto flex-1">
+
+            <!-- ================= VIEW 1: VISÃO GERAL (DASHBOARD) ================= -->
+            <section id="view-dashboard" class="tab-view space-y-6 animate-fade-in">
+                <!-- Banner de Boas-vindas em Degradê Laranja -->
+                <div class="rounded-3xl bg-gradient-to-r from-brisa-orange via-[#FF6E1A] to-brisa-orangeDeep text-white p-6 sm:p-8 shadow-orange-glow relative overflow-hidden">
+                    <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+                    <div class="absolute right-24 -bottom-16 w-44 h-44 rounded-full bg-brisa-navy/15 blur-xl pointer-events-none"></div>
+                    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div class="space-y-2 max-w-2xl">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wider">
+                                <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+                                Hackathon Atividade de Férias
+                            </span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold leading-tight">
+                                Gestão unificada de portfólio e equipes no <span class="text-brisa-navy bg-white px-2 py-0.5 rounded-lg">brisafólio</span>
+                            </h2>
+                            <p class="text-sm text-orange-50 leading-relaxed">
+                                Acompanhe projetos, garanta o limite máximo de <strong>100% de alocação</strong> por integrante e organize equipes multidisciplinares de <strong>2 a 5 pessoas</strong>.
+                            </p>
+                        </div>
+                        <div class="flex sm:flex-row flex-col gap-3 shrink-0">
+                            <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-4 py-3 text-center min-w-[130px]">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-orange-100">Parada de Código</div>
+                                <div class="font-display text-xl font-bold text-white mt-0.5">06 Dez</div>
+                            </div>
+                            <div class="bg-white text-brisa-navy rounded-2xl px-4 py-3 text-center shadow-md min-w-[130px]">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-brisa-orange">Banca Final</div>
+                                <div class="font-display text-xl font-bold mt-0.5">08 Dez</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerta Inteligente de Alocação -->
+                <div id="dashboardAlert" class="hidden rounded-2xl bg-orange-50 border border-brisa-orange/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-brisa-orange text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-brisa-navy">Atenção à capacidade máxima (100%)</h3>
+                            <p id="dashboardAlertText" class="text-xs text-slate-700 mt-0.5"></p>
+                        </div>
+                    </div>
+                    <button onclick="switchTab('allocation')" class="px-4 py-2 rounded-full bg-brisa-orange text-white text-xs font-bold hover:bg-brisa-orangeDeep transition-colors shrink-0">
+                        Gerenciar Alocação
+                    </button>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                    <div class="bg-white rounded-2xl p-5 border border-brisa-orangeBorder shadow-warm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Integrantes</span>
+                            <div class="w-9 h-9 rounded-xl bg-brisa-orangeSoft text-brisa-orange flex items-center justify-center">
+                                <i data-lucide="users" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="kpiTotalMembers" class="font-display text-3xl font-bold text-brisa-navy">10</div>
+                        <p class="text-xs text-slate-500 mt-1">Equipes de 2 a 5 pessoas</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-brisa-orangeBorder shadow-warm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Projetos Ativos</span>
+                            <div class="w-9 h-9 rounded-xl bg-brisa-orangeSoft text-brisa-orangeDeep flex items-center justify-center">
+                                <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="kpiTotalProjects" class="font-display text-3xl font-bold text-brisa-navy">0</div>
+                        <p class="text-xs text-slate-500 mt-1">Unificados no portfólio</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-brisa-orangeBorder shadow-warm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Alocação Média</span>
+                            <div class="w-9 h-9 rounded-xl bg-brisa-orangeSoft text-brisa-orange flex items-center justify-center">
+                                <i data-lucide="gauge" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="kpiAvgAllocation" class="font-display text-3xl font-bold text-brisa-navy">0%</span>
+                            <span class="text-xs font-semibold text-slate-400">/ 100%</span>
+                        </div>
+                        <div class="w-full h-2 bg-brisa-orangeSoft rounded-full mt-2 overflow-hidden">
+                            <div id="kpiAvgBar" class="h-full bg-gradient-to-r from-brisa-orangeLight to-brisa-orangeDeep rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-brisa-orangeBorder shadow-warm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">No Limite (100%)</span>
+                            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="kpiAtLimit" class="font-display text-3xl font-bold text-brisa-orangeDeep">0</div>
+                        <p class="text-xs text-slate-500 mt-1">Bloqueados para nova alocação</p>
+                    </div>
+                </div>
+
+                <!-- Grid Principal Dashboard -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Resumo de Alocação -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-brisa-orangeBorder shadow-warm p-6">
+                        <div class="flex items-center justify-between mb-5">
+                            <div>
+                                <h2 class="font-display text-lg font-bold text-brisa-navy">Capacidade da Equipe</h2>
+                                <p class="text-xs text-slate-500">Limite máximo rígido de 100% de alocação por integrante.</p>
+                            </div>
+                            <button onclick="switchTab('allocation')" class="text-xs font-bold text-brisa-orange hover:underline flex items-center gap-1">
+                                Ver todos <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div id="dashboardAllocationList" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Distribuição por Turno & Acesso Rápido -->
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-2xl border border-brisa-orangeBorder shadow-warm p-6">
+                            <h2 class="font-display text-lg font-bold text-brisa-navy mb-4">Distribuição por Turno</h2>
+                            <div id="shiftDistribution" class="space-y-3.5"></div>
+                        </div>
+
+                        <div class="bg-brisa-orangeSoft rounded-2xl border border-brisa-orangeBorder p-6 space-y-3">
+                            <div class="flex items-center gap-2 text-brisa-orangeDeep font-bold text-xs uppercase tracking-wider">
+                                <i data-lucide="message-square" class="w-4 h-4"></i>
+                                Alinhamento Assíncrono
+                            </div>
+                            <p class="text-xs text-brisa-navy leading-relaxed">
+                                A comunicação com o <strong>turno da manhã</strong> é realizada via <strong>Google Chat</strong>. Maria Laurentino está responsável pelo repasse.
+                            </p>
+                            <button onclick="switchTab('notes')" class="w-full py-2.5 rounded-xl bg-white hover:bg-brisa-orange hover:text-white border border-brisa-orangeBorder text-brisa-orangeDeep text-xs font-bold transition-all shadow-sm">
+                                Abrir Notas Rápidas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 2: ALOCAÇÃO DE PESSOAS (100% MAX) ================= -->
+            <section id="view-allocation" class="tab-view hidden space-y-6 animate-fade-in">
+                <!-- Barra de Filtros e Busca -->
+                <div class="bg-white rounded-2xl p-4 border border-brisa-orangeBorder shadow-warm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                        <div class="relative flex-1 min-w-[200px] max-w-xs">
+                            <i data-lucide="search" class="w-4 h-4 text-brisa-orange absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="searchMember" oninput="renderAllocation()" placeholder="Buscar nome ou competência..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-brisa-cream border border-brisa-orangeBorder text-xs font-medium text-brisa-navy focus:outline-none focus:border-brisa-orange">
+                        </div>
+
+                        <div class="flex items-center gap-1.5 bg-brisa-cream p-1 rounded-xl border border-brisa-orangeBorder">
+                            <button data-shift="Todos" onclick="setShiftFilter('Todos')" class="shift-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brisa-orange text-white transition-all">Todos</button>
+                            <button data-shift="Manhã" onclick="setShiftFilter('Manhã')" class="shift-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-brisa-navy hover:bg-brisa-orangeSoft transition-all">Manhã</button>
+                            <button data-shift="Tarde" onclick="setShiftFilter('Tarde')" class="shift-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-brisa-navy hover:bg-brisa-orangeSoft transition-all">Tarde</button>
+                            <button data-shift="Noite" onclick="setShiftFilter('Noite')" class="shift-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-brisa-navy hover:bg-brisa-orangeSoft transition-all">Noite</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> &lt; 70%</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brisa-orange"></span> 70–99%</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Limite 100%</span>
+                    </div>
+                </div>
+
+                <!-- Grid de Pessoas -->
+                <div id="allocationGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- ================= VIEW 3: EQUIPES & PROJETOS (PORTFÓLIO) ================= -->
+            <section id="view-projects" class="tab-view hidden space-y-6 animate-fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-brisa-navy">Portfólio Unificado brisafólio</h2>
+                        <p class="text-xs text-slate-600">Regra obrigatória: <strong>2 a 5 integrantes</strong> por projeto e soma individual ≤ <strong>100%</strong>.</p>
+                    </div>
+                    <button onclick="openNewProjectModal()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-brisa-orange to-brisa-orangeDeep hover:brightness-105 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-orange-glow transition-all active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Novo Projeto
+                    </button>
+                </div>
+
+                <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </section>
+
+            <!-- ================= VIEW 4: INTEGRANTES (DIRETÓRIO DE TALENTOS) ================= -->
+            <section id="view-members" class="tab-view hidden space-y-6 animate-fade-in">
+                <!-- Header Criativo do Diretório -->
+                <div class="rounded-3xl bg-gradient-to-br from-brisa-navy via-brisa-navySoft to-[#1A3F80] text-white p-6 sm:p-7 shadow-warm relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-brisa-orange/25 blur-2xl pointer-events-none"></div>
+                    <div class="absolute left-1/3 -bottom-14 w-40 h-40 rounded-full bg-brisa-orangeLight/15 blur-xl pointer-events-none"></div>
+                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-brisa-orangeLight text-[11px] font-bold uppercase tracking-wider mb-2">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                Vitrine de Talentos brisafólio
+                            </span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold leading-tight">
+                                Conheça quem constrói o <span class="text-brisa-orangeLight">Hackathon</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
+                                Explore habilidades, disponibilidade em tempo real e acesse rapidamente o GitHub e o Jira de cada integrante.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+                            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-3.5 py-2.5 text-center">
+                                <div id="dirStatTotal" class="font-display text-xl sm:text-2xl font-bold text-white">10</div>
+                                <div class="text-[10px] text-slate-300 font-semibold uppercase">Talentos</div>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-3.5 py-2.5 text-center">
+                                <div id="dirStatAvailable" class="font-display text-xl sm:text-2xl font-bold text-emerald-300">0</div>
+                                <div class="text-[10px] text-slate-300 font-semibold uppercase">Livres</div>
+                            </div>
+                            <div class="bg-brisa-orange/90 border border-white/20 rounded-2xl px-3.5 py-2.5 text-center shadow-orange-glow">
+                                <div id="dirStatDepts" class="font-display text-xl sm:text-2xl font-bold text-white">5</div>
+                                <div class="text-[10px] text-orange-100 font-semibold uppercase">Áreas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de Busca, Pills de Departamento e Filtros -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-brisa-orangeBorder shadow-warm space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="relative flex-1 max-w-md">
+                            <i data-lucide="search" class="w-4 h-4 text-brisa-orange absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="dirSearchInput" oninput="renderMembersDirectory()" placeholder="Buscar por nome, cargo, habilidade (ex: React, Figma)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-brisa-cream border border-brisa-orangeBorder text-xs font-medium text-brisa-navy focus:outline-none focus:border-brisa-orange">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <select id="dirShiftFilter" onchange="renderMembersDirectory()" class="px-3.5 py-2.5 rounded-xl bg-brisa-cream border border-brisa-orangeBorder text-xs font-semibold text-brisa-navy focus:outline-none focus:border-brisa-orange">
+                                <option value="Todos">Turno: Todos</option>
+                                <option value="Manhã">Manhã</option>
+                                <option value="Tarde">Tarde</option>
+                                <option value="Noite">Noite</option>
+                            </select>
+                            <select id="dirStatusFilter" onchange="renderMembersDirectory()" class="px-3.5 py-2.5 rounded-xl bg-brisa-cream border border-brisa-orangeBorder text-xs font-semibold text-brisa-navy focus:outline-none focus:border-brisa-orange">
+                                <option value="Todos">Status: Todos</option>
+                                <option value="Disponível">Disponível (&lt; 100%)</option>
+                                <option value="No Limite 100%">No Limite (100%)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Pills Interativas de Departamento -->
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1" id="dirDeptPills">
+                        <button data-dept="Todos" onclick="setDirDeptFilter('Todos')" class="dir-dept-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-brisa-orange text-white shadow-sm transition-all">Todos</button>
+                        <button data-dept="Desenvolvimento" onclick="setDirDeptFilter('Desenvolvimento')" class="dir-dept-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-brisa-cream border border-brisa-orangeBorder text-brisa-navy hover:border-brisa-orange transition-all">Desenvolvimento</button>
+                        <button data-dept="Design" onclick="setDirDeptFilter('Design')" class="dir-dept-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-brisa-cream border border-brisa-orangeBorder text-brisa-navy hover:border-brisa-orange transition-all">Design</button>
+                        <button data-dept="Gestão/Produto" onclick="setDirDeptFilter('Gestão/Produto')" class="dir-dept-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-brisa-cream border border-brisa-orangeBorder text-brisa-navy hover:border-brisa-orange transition-all">Gestão/Produto</button>
+                        <button data-dept="Dados" onclick="setDirDeptFilter('Dados')" class="dir-dept-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-brisa-cream border border-brisa-orangeBorder text-brisa-navy hover:border-brisa-orange transition-all">Dados</button>
+                        <button data-dept="Infraestrutura" onclick="setDirDeptFilter('Infraestrutura')" class="dir-dept-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-brisa-cream border border-brisa-orangeBorder text-brisa-navy hover:border-brisa-orange transition-all">Infraestrutura</button>
+                    </div>
+                </div>
+
+                <!-- Grid de Cards do Diretório -->
+                <div id="membersDirectoryGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- ================= VIEW 5: PERFIL DETALHADO DO INTEGRANTE ================= -->
+            <section id="view-profile" class="tab-view hidden space-y-6 animate-fade-in">
+                <button onclick="switchTab('members')" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-brisa-orange hover:text-brisa-orange text-brisa-navy text-xs font-bold transition-all shadow-sm">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Voltar para Integrantes
+                </button>
+
+                <div id="memberProfileContainer"></div>
+            </section>
+
+            <!-- ================= VIEW 6: NOTAS RÁPIDAS & DIRETRIZES ================= -->
+            <section id="view-notes" class="tab-view hidden animate-fade-in max-w-4xl mx-auto space-y-6">
+                <!-- Pesquisa Curta de Avaliação -->
+                <div id="quickSurveyBanner" class="bg-white border-2 border-brisa-orangeBorder rounded-2xl p-5 shadow-warm space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-brisa-orangeSoft text-brisa-orange flex items-center justify-center shrink-0">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-brisa-navy">Esta nota foi útil?</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Avalie a nova guia "Notas rápidas" respondendo a esta pesquisa curta.</p>
+                            </div>
+                        </div>
+                        <div id="surveyActions" class="flex items-center gap-2 shrink-0">
+                            <button onclick="openSurveyFeedback('Útil')" class="px-4 py-2 rounded-full bg-brisa-orangeSoft border border-brisa-orangeBorder hover:bg-brisa-orange hover:text-white text-brisa-orangeDeep text-xs font-bold flex items-center gap-1.5 transition-all">
+                                <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i> Útil
+                            </button>
+                            <button onclick="openSurveyFeedback('Pode melhorar')" class="px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-brisa-navy text-brisa-navy text-xs font-semibold flex items-center gap-1.5 transition-all">
+                                <i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i> Pode melhorar
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Campo opcional de feedback -->
+                    <div id="surveyFeedbackBox" class="hidden pt-3 border-t border-brisa-orangeBorder flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="surveyFeedbackInput" placeholder="Quer deixar um comentário rápido sobre a guia?" class="flex-1 px-3.5 py-2 rounded-xl bg-brisa-cream border border-brisa-orangeBorder text-xs focus:outline-none focus:border-brisa-orange">
+                        <button onclick="submitSurvey()" class="px-5 py-2 rounded-xl bg-brisa-orange text-white text-xs font-bold hover:bg-brisa-orangeDeep transition-colors shrink-0">Enviar avaliação</button>
+                    </div>
+                </div>
+
+                <!-- Documento Principal -->
+                <article class="bg-white rounded-3xl border border-brisa-orangeBorder shadow-warm p-6 sm:p-10 space-y-8">
+                    <!-- Cabeçalho -->
+                    <div class="border-b border-brisa-orangeBorder/70 pb-6">
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-brisa-orange mb-2">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                            <span>dez. 21, 2026</span>
+                            <span class="text-orange-200">•</span>
+                            <span class="text-slate-500 font-semibold">Resumo da Reunião</span>
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-brisa-navy">Atividade de Férias</h2>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            <strong class="text-brisa-navy">Participantes:</strong> Ana Santos · Iury Nogueira · Antonio Gomes · Amon Olimpio · Gabriel Silva · Paloma Yasmin · Paulo Lucena · Paulo Candido
+                        </p>
+                        <div class="mt-4 p-4 rounded-2xl bg-brisa-orangeSoft border-l-4 border-brisa-orange text-sm text-brisa-navy font-medium">
+                            Hackathon proposto para unificar portfólios, com regras de MVP e equipes autogerenciáveis definidas.
+                        </div>
+                    </div>
+
+                    <!-- Diretrizes e Escopo -->
+                    <div class="space-y-3">
+                        <h3 class="font-display text-lg font-bold text-brisa-navy flex items-center gap-2">
+                            <span class="w-2 h-5 rounded-full bg-brisa-orange inline-block"></span>
+                            Diretrizes e escopo do hackathon
+                        </h3>
+                        <ul class="space-y-2.5 text-sm text-slate-700 pl-2">
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brisa-orange mt-2 shrink-0"></span>
+                                <span><strong>Iury Nogueira</strong> idealizou um hackathon para unificar a visualização de projetos, equipes e portfólio em uma única plataforma.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brisa-orange mt-2 shrink-0"></span>
+                                <span>O desafio consiste em criar um sistema de gerenciamento de pessoas com <strong>alocação máxima de 100%</strong>.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brisa-orange mt-2 shrink-0"></span>
+                                <span>As equipes devem conter de <strong>2 a 5 integrantes</strong>, incentivando a formação multidisciplinar e o autogerenciamento dos ritos.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brisa-orange mt-2 shrink-0"></span>
+                                <span>O uso de <strong>dados estritamente fictícios</strong> é obrigatório em todas as etapas da solução proposta.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Especificações Técnicas -->
+                    <div class="space-y-3">
+                        <h3 class="font-display text-lg font-bold text-brisa-navy flex items-center gap-2">
+                            <span class="w-2 h-5 rounded-full bg-brisa-orangeLight inline-block"></span>
+                            Especificações técnicas, prazos e suporte operacional
+                        </h3>
+                        <ul class="space-y-2.5 text-sm text-slate-700 pl-2">
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brisa-navy mt-2 shrink-0"></span>
+                                <span>A escolha da pilha tecnológica é livre, permitindo o uso de inteligência artificial e hospedagem gratuita.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brisa-navy mt-2 shrink-0"></span>
+                                <span>O prazo limite para implementação encerra em <strong>6 de dezembro</strong>, com apresentação em banca em <strong>8 de dezembro</strong>.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brisa-navy mt-2 shrink-0"></span>
+                                <span>A comunicação com o turno da manhã ocorrerá de forma assíncrona pelo <strong>Google Chat</strong> devido a limitações operacionais.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brisa-navy mt-2 shrink-0"></span>
+                                <span><strong>César</strong> auxiliará técnica e operacionalmente as equipes durante as férias de Iury Nogueira.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Checklist Interativo -->
+                    <div class="space-y-4 pt-4 border-t border-brisa-orangeBorder/70">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display text-lg font-bold text-brisa-navy">Próximas etapas</h3>
+                            <span id="tasksProgress" class="text-xs font-bold px-3 py-1 rounded-full bg-brisa-orangeSoft text-brisa-orangeDeep border border-brisa-orangeBorder">0/4 concluídas</span>
+                        </div>
+                        <div id="checklistContainer" class="space-y-3"></div>
+                    </div>
+
+                    <div class="pt-4 border-t border-brisa-orangeBorder/70 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span>Revise as anotações para checar se estão corretas.</span>
+                        <span class="font-bold text-brisa-orange">brisafólio • Portfólio & Trabalhos Selecionados</span>
+                    </div>
+                </article>
+            </section>
+        </div>
+    </main>
+
+    <!-- ================= MODAL: NOVO PROJETO ================= -->
+    <div id="newProjectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-brisa-navy/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl border border-brisa-orangeBorder w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+            <div class="px-6 py-4 bg-gradient-to-r from-brisa-orange to-brisa-orangeDeep text-white flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-display text-lg font-bold">Novo Projeto no brisafólio</h3>
+                    <p class="text-xs text-orange-100">Selecione de 2 a 5 integrantes (máx. 100% de alocação individual).</p>
+                </div>
+                <button onclick="closeNewProjectModal()" class="p-2 rounded-full hover:bg-white/20 text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="newProjectForm" class="p-6 overflow-y-auto flex-1 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-brisa-navy uppercase mb-1.5">Nome do projeto</label>
+                        <input type="text" id="npTitle" required placeholder="Ex: Vitrine de Portfólios v2" class="w-full px-3.5 py-2.5 rounded-xl bg-brisa-cream border border-brisa-orangeBorder focus:border-brisa-orange focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-brisa-navy uppercase mb-1.5">Status inicial</label>
+                        <select id="npStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-brisa-cream border border-brisa-orangeBorder focus:border-brisa-orange focus:outline-none text-sm">
+                            <option value="Em desenvolvimento">Em desenvolvimento</option>
+                            <option value="Revisão">Revisão</option>
+                            <option value="Concluído">Concluído</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-brisa-navy uppercase mb-1.5">Descrição</label>
+                    <textarea id="npDesc" rows="2" required placeholder="Descreva o escopo utilizando dados fictícios..." class="w-full px-3.5 py-2.5 rounded-xl bg-brisa-cream border border-brisa-orangeBorder focus:border-brisa-orange focus:outline-none text-sm resize-none"></textarea>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-bold text-brisa-navy uppercase">Equipe & Alocação (%)</label>
+                        <span id="selectedCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brisa-orangeSoft text-brisa-orangeDeep">0/5 selecionados</span>
+                    </div>
+                    <div id="memberSelectorList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div id="modalValidationMsg" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span></span>
+                </div>
+
+                <div class="pt-3 border-t border-brisa-orangeBorder flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeNewProjectModal()" class="px-5 py-2.5 rounded-full text-sm font-semibold text-slate-600 hover:bg-brisa-orangeSoft">Cancelar</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-brisa-orange to-brisa-orangeDeep hover:brightness-105 text-white text-sm font-bold shadow-orange-glow transition-all">
+                        Criar Projeto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: GERENCIAR ALOCAÇÃO ================= -->
+    <div id="editAllocationModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-brisa-navy/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl border border-brisa-orangeBorder w-full max-w-md overflow-hidden animate-fade-in">
+            <div class="px-6 py-4 bg-gradient-to-r from-brisa-orange to-brisa-orangeDeep text-white flex items-center justify-between">
+                <div>
+                    <h3 id="eaMemberName" class="font-display text-lg font-bold">Integrante</h3>
+                    <p id="eaMemberMeta" class="text-xs text-orange-100"></p>
+                </div>
+                <button onclick="closeEditAllocationModal()" class="p-2 rounded-full hover:bg-white/20 text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <div id="eaProjectsList" class="space-y-4"></div>
+                <div class="p-3.5 rounded-xl bg-brisa-orangeSoft border border-brisa-orangeBorder flex items-center justify-between">
+                    <span class="text-xs font-bold text-brisa-navy">Alocação Total</span>
+                    <span id="eaTotalPct" class="font-display text-xl font-bold text-brisa-orangeDeep">0%</span>
+                </div>
+                <div id="eaWarning" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+                    Limite excedido! O máximo permitido é <strong>100%</strong> por pessoa. Ajuste para salvar.
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button onclick="closeEditAllocationModal()" class="px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:bg-brisa-orangeSoft">Fechar</button>
+                    <button id="eaSaveBtn" onclick="saveEditedAllocation()" class="px-5 py-2 rounded-full bg-brisa-orange hover:bg-brisa-orangeDeep text-white text-sm font-bold shadow-sm">Salvar Ajustes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: QR CODE DO CRACHÁ DIGITAL ================= -->
+    <div id="qrCodeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-brisa-navy/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl border border-brisa-orangeBorder w-full max-w-sm overflow-hidden animate-fade-in text-center">
+            <div class="px-6 py-4 bg-gradient-to-r from-brisa-orange to-brisa-orangeDeep text-white flex items-center justify-between">
+                <h3 class="font-display text-base font-bold">Crachá Digital (Fictício)</h3>
+                <button onclick="closeQrCodeModal()" class="p-1.5 rounded-full hover:bg-white/20 text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="inline-block p-4 rounded-2xl bg-brisa-cream border-2 border-brisa-orangeBorder">
+                    <svg class="w-40 h-40 text-brisa-navy" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="6" y="6" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                        <rect x="14" y="14" width="10" height="10" rx="2" fill="#FF5A00"/>
+                        <rect x="68" y="6" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                        <rect x="76" y="14" width="10" height="10" rx="2" fill="#FF5A00"/>
+                        <rect x="6" y="68" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                        <rect x="14" y="76" width="10" height="10" rx="2" fill="#FF5A00"/>
+                        <rect x="42" y="10" width="8" height="8" rx="1"/><rect x="52" y="18" width="8" height="8" rx="1"/>
+                        <rect x="42" y="28" width="8" height="8" rx="1"/><rect x="10" y="42" width="8" height="8" rx="1"/>
+                        <rect x="24" y="42" width="14" height="8" rx="1"/><rect x="46" y="42" width="12" height="12" rx="2" fill="#FF5A00"/>
+                        <rect x="66" y="42" width="8" height="8" rx="1"/><rect x="82" y="42" width="8" height="14" rx="1"/>
+                        <rect x="10" y="54" width="10" height="6" rx="1"/><rect x="30" y="54" width="8" height="8" rx="1"/>
+                        <rect x="62" y="56" width="14" height="8" rx="1"/><rect x="42" y="68" width="8" height="8" rx="1"/>
+                        <rect x="54" y="72" width="10" height="10" rx="1"/><rect x="72" y="72" width="18" height="8" rx="1"/>
+                        <rect x="42" y="84" width="10" height="8" rx="1"/><rect x="68" y="84" width="8" height="8" rx="1"/>
+                    </svg>
+                </div>
+                <div>
+                    <h4 id="qrMemberName" class="font-display text-lg font-bold text-brisa-navy">Integrante</h4>
+                    <p id="qrMemberMeta" class="text-xs text-slate-500 mt-0.5"></p>
+                    <p id="qrMemberId" class="text-xs font-mono font-bold text-brisa-orangeDeep mt-2 bg-brisa-orangeSoft inline-block px-3 py-1 rounded-full"></p>
+                </div>
+                <button onclick="closeQrCodeModal()" class="w-full py-2.5 rounded-full bg-brisa-navy hover:bg-brisa-navySoft text-white text-xs font-bold transition-colors">
+                    Fechar Crachá
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl bg-brisa-navy text-white text-sm font-medium shadow-2xl border border-brisa-orange/40 opacity-0 pointer-events-none transition-all duration-300 translate-y-2 flex items-center gap-2.5">
+        <i data-lucide="check-circle" class="w-4 h-4 text-brisa-orange shrink-0"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        // ================= DADOS ESTRITAMENTE FICTÍCIOS =================
+        const members = [
+            {
+                id: 1, name: "Ana Santos", role: "Design UI/UX", department: "Design", shift: "Manhã", initials: "AS", color: "bg-brisa-orange",
+                company: "Brisanet S.A. (Fictício)", unit: "Filial Fortaleza 02", email: "ana.santos@brisanet-demo.com",
+                admission: "12/03/2023", years: "3 anos", matricula: "4.00028411",
+                github: "https://github.com/anasantos-ui-demo", jira: "https://jira-demo.brisafolio.com/ana-santos",
+                institution: "UFC — Design Digital (Fictício)", courses: ["Design Systems Avançados", "Figma Tokens & Prototyping"],
+                skills: ["Figma", "UI/UX", "Design System", "Pesquisa com Usuários"],
+                recognitions: ["Destaque Criatividade 2026", "Selo Perfil Campeão"], profileComplete: true,
+                posts: [{ date: "20 Dez, 2026", text: "Publiquei o novo guia de tokens laranja e azul escuro para o hackathon brisafólio." }]
+            },
+            {
+                id: 2, name: "Iury Nogueira", role: "Gestão & Produto", department: "Gestão/Produto", shift: "Tarde", initials: "IN", color: "bg-brisa-orangeDeep",
+                company: "Brisanet S.A. (Fictício)", unit: "Matriz Pereiro 01", email: "iury.nogueira@brisanet-demo.com",
+                admission: "05/02/2021", years: "5 anos", matricula: "4.00019204",
+                github: "https://github.com/iurynogueira-pm-demo", jira: "https://jira-demo.brisafolio.com/iury-nogueira",
+                institution: "UECE — Administração & Produto (Fictício)", courses: ["Product Discovery", "Scrum & Kanban Ágil"],
+                skills: ["Gestão de Produto", "OKRs", "Roadmaps", "Liderança"],
+                recognitions: ["Idealizador do Hackathon 2026", "Selo Perfil Campeão"], profileComplete: true,
+                posts: [{ date: "21 Dez, 2026", text: "Briefing do hackathon compartilhado! Parada de código no dia 06 e banca no dia 08." }]
+            },
+            {
+                id: 3, name: "Antonio Gomes", role: "Dev Front-end", department: "Desenvolvimento", shift: "Tarde", initials: "AG", color: "bg-orange-500",
+                company: "Brisanet S.A. (Fictício)", unit: "Filial Juazeiro do Norte 01", email: "antonio.gomes@brisanet-demo.com",
+                admission: "19/08/2024", years: "2 anos", matricula: "4.00031092",
+                github: "https://github.com/antoniogomes-dev-demo", jira: "https://jira-demo.brisafolio.com/antonio-gomes",
+                institution: "IFCE — Análise e Desenvolvimento (Fictício)", courses: ["Tailwind CSS na Prática", "JavaScript Moderno"],
+                skills: ["HTML/CSS", "JavaScript", "React", "Tailwind CSS"],
+                recognitions: [], profileComplete: false,
+                posts: [{ date: "22 Dez, 2026", text: "Finalizando a trava automática de 100% de alocação no painel principal." }]
+            },
+            {
+                id: 4, name: "Amon Olimpio", role: "Dev Full-stack", department: "Desenvolvimento", shift: "Noite", initials: "AO", color: "bg-amber-600",
+                company: "Brisanet S.A. (Fictício)", unit: "Filial Mossoró 01", email: "amon.olimpio@brisanet-demo.com",
+                admission: "10/01/2022", years: "4 anos", matricula: "4.00022187",
+                github: "https://github.com/amonolimpio-full-demo", jira: "https://jira-demo.brisafolio.com/amon-olimpio",
+                institution: "UFERSA — Ciência da Computação (Fictício)", courses: ["Node.js Escalável", "Arquitetura Web"],
+                skills: ["Node.js", "TypeScript", "SQL", "APIs REST"],
+                recognitions: ["Mentor Técnico 2025", "Selo Perfil Campeão"], profileComplete: true,
+                posts: [{ date: "19 Dez, 2026", text: "Apoiei na revisão dos fluxos da vitrine de portfólios unificados." }]
+            },
+            {
+                id: 5, name: "Gabriel Silva", role: "Dados & BI", department: "Dados", shift: "Manhã", initials: "GS", color: "bg-orange-600",
+                company: "Brisanet S.A. (Fictício)", unit: "Filial Juazeiro do Norte 01", email: "gabriel.silva@brisanet-demo.com",
+                admission: "14/01/2025", years: "1 ano", matricula: "4.00030141",
+                github: "https://github.com/gabrielsilva-bi-demo", jira: "https://jira-demo.brisafolio.com/gabriel-silva",
+                institution: "UNILEÃO — Sistemas de Informação (Fictício)", courses: ["Power BI Essencial", "SQL para Análise"],
+                skills: ["SQL", "Power BI", "Python", "Visualização de Dados"],
+                recognitions: [], profileComplete: false,
+                posts: [{ date: "21 Dez, 2026", text: "Estruturando os indicadores fictícios de distribuição por turno." }]
+            },
+            {
+                id: 6, name: "Paloma Yasmin", role: "Design & Brand", department: "Design", shift: "Tarde", initials: "PY", color: "bg-brisa-orangeLight",
+                company: "Brisanet S.A. (Fictício)", unit: "Filial Fortaleza 02", email: "paloma.yasmin@brisanet-demo.com",
+                admission: "03/05/2023", years: "3 anos", matricula: "4.00029015",
+                github: "https://github.com/palomayasmin-brand-demo", jira: "https://jira-demo.brisafolio.com/paloma-yasmin",
+                institution: "UNIFOR — Publicidade & Design (Fictício)", courses: ["Identidade Visual", "Microinterações UI"],
+                skills: ["Branding", "Ilustração SVG", "Figma", "Tipografia"],
+                recognitions: ["Identidade brisafólio", "Selo Perfil Campeão"], profileComplete: true,
+                posts: [{ date: "20 Dez, 2026", text: "Aprovada a nova paleta equilibrada em laranja, branco e azul escuro!" }]
+            },
+            {
+                id: 7, name: "Paulo Lucena", role: "Dev Back-end", department: "Desenvolvimento", shift: "Noite", initials: "PL", color: "bg-brisa-navy",
+                company: "Brisanet S.A. (Fictício)", unit: "Filial Natal 01", email: "paulo.lucena@brisanet-demo.com",
+                admission: "22/11/2021", years: "5 anos", matricula: "4.00020877",
+                github: "https://github.com/paulolucena-back-demo", jira: "https://jira-demo.brisafolio.com/paulo-lucena",
+                institution: "UFRN — Engenharia de Software (Fictício)", courses: ["Clean Architecture", "Docker & Cloud"],
+                skills: ["Java", "Spring Boot", "PostgreSQL", "Docker"],
+                recognitions: ["Qualidade de Código 2025"], profileComplete: true,
+                posts: [{ date: "18 Dez, 2026", text: "Subi os dados fictícios de referência para os testes de capacidade." }]
+            },
+            {
+                id: 8, name: "Paulo Candido", role: "Dados & IA", department: "Dados", shift: "Tarde", initials: "PC", color: "bg-orange-700",
+                company: "Brisanet S.A. (Fictício)", unit: "Matriz Pereiro 01", email: "paulo.candido@brisanet-demo.com",
+                admission: "08/04/2024", years: "2 anos", matricula: "4.00031902",
+                github: "https://github.com/paulocandido-ia-demo", jira: "https://jira-demo.brisafolio.com/paulo-candido",
+                institution: "IFCE — Ciência de Dados (Fictício)", courses: ["IA Generativa Aplicada", "Python Avançado"],
+                skills: ["Python", "IA Generativa", "Prompt Engineering", "Pandas"],
+                recognitions: ["Inovação em IA 2026", "Selo Perfil Campeão"], profileComplete: true,
+                posts: [{ date: "21 Dez, 2026", text: "Testando formas de resumir automaticamente as notas rápidas das reuniões." }]
+            },
+            {
+                id: 9, name: "Maria Laurentino", role: "Comunicação & Ritos", department: "Gestão/Produto", shift: "Manhã", initials: "ML", color: "bg-rose-500",
+                company: "Brisanet S.A. (Fictício)", unit: "Filial Juazeiro do Norte 01", email: "maria.laurentino@brisanet-demo.com",
+                admission: "17/09/2022", years: "4 anos", matricula: "4.00024560",
+                github: "https://github.com/marialaurentino-demo", jira: "https://jira-demo.brisafolio.com/maria-laurentino",
+                institution: "URCA — Comunicação Social (Fictício)", courses: ["Facilitação Ágil", "Comunicação Assíncrona"],
+                skills: ["Comunicação", "Ritos Ágeis", "Documentação", "Engajamento"],
+                recognitions: ["Ponte entre Turnos 2026"], profileComplete: true,
+                posts: [{ date: "21 Dez, 2026", text: "Repasse do hackathon enviado para todo o pessoal do turno da manhã pelo Google Chat!" }]
+            },
+            {
+                id: 10, name: "César Mendes", role: "Suporte Técnico", department: "Infraestrutura", shift: "Noite", initials: "CS", color: "bg-emerald-600",
+                company: "Brisanet S.A. (Fictício)", unit: "Matriz Pereiro 01", email: "cesar.mendes@brisanet-demo.com",
+                admission: "02/02/2020", years: "6 anos", matricula: "4.00015830",
+                github: "https://github.com/cesarmendes-infra-demo", jira: "https://jira-demo.brisafolio.com/cesar-mendes",
+                institution: "UFC — Redes de Computadores (Fictício)", courses: ["Linux & DevOps", "Suporte Operacional"],
+                skills: ["Infraestrutura", "Linux", "Cloud Gratuita", "Suporte Ágil"],
+                recognitions: ["Guardião Operacional", "Selo Perfil Campeão"], profileComplete: true,
+                posts: [{ date: "22 Dez, 2026", text: "Disponível para apoiar as equipes técnica e operacionalmente durante as férias do Iury!" }]
+            }
+        ];
+
+        let checklist = [
+            { id: 1, owner: "O grupo", text: "Conversar com o turno da manhã para alinhar horários e definir a formação das equipes.", done: false },
+            { id: 2, owner: "O grupo", text: "Desenvolver a solução usando dados fictícios (parada dia 6 / banca dia 8).", done: true },
+            { id: 3, owner: "Maria Laurentino", text: "Repassar a comunicação sobre o hackathon para o pessoal do turno da manhã.", done: false },
+            { id: 4, owner: "Iury Nogueira", text: "Compartilhar o contato e passar o briefing do hackathon para César.", done: true }
+        ];
+
+        let currentShiftFilter = "Todos";
+        let currentDirDeptFilter = "Todos";
+        let selectedSurveyVote = "";
+        let activeProfileId = null;
+        let activeProfileTab = "perfil";
+
+        let projects = [
+            {
+                id: 101,
+                title: "Vitrine de Portfólios v2",
+                desc: "Plataforma unificada para exibir projetos, equipes e entregas do hackathon com dados fictícios.",
+                status: "Em desenvolvimento",
+                progress: 75,
+                tags: ["MVP", "UI/UX", "Fictício"],
+                allocations: [
+                    { memberId: 1, pct: 40 },
+                    { memberId: 2, pct: 30 },
+                    { memberId: 3, pct: 50 },
+                    { memberId: 6, pct: 35 }
+                ]
+            },
+            {
+                id: 102,
+                title: "Painel de Alocação 100%",
+                desc: "Sistema de gerenciamento de capacidade com trava automática para impedir sobrealocação individual.",
+                status: "Revisão",
+                progress: 85,
+                tags: ["Gestão", "Dados", "Fictício"],
+                allocations: [
+                    { memberId: 4, pct: 50 },
+                    { memberId: 5, pct: 40 },
+                    { memberId: 7, pct: 45 }
+                ]
+            },
+            {
+                id: 103,
+                title: "Bot de Notas Rápidas",
+                desc: "Automação de resumos assíncronos para alinhar o turno da manhã via Google Chat.",
+                status: "Concluído",
+                progress: 100,
+                tags: ["IA", "Comunicação", "Fictício"],
+                allocations: [
+                    { memberId: 8, pct: 40 },
+                    { memberId: 9, pct: 35 },
+                    { memberId: 10, pct: 25 }
+                ]
+            }
+        ];
+
+        function getMemberTotalAllocation(memberId) {
+            return projects.reduce((sum, proj) => {
+                const found = proj.allocations.find(a => a.memberId === memberId);
+                return sum + (found ? found.pct : 0);
+            }, 0);
+        }
+
+        function getMemberProjects(memberId) {
+            return projects.filter(p => p.allocations.some(a => a.memberId === memberId)).map(p => ({
+                projectId: p.id,
+                title: p.title,
+                pct: p.allocations.find(a => a.memberId === memberId).pct
+            }));
+        }
+
+        function getStatusStyle(total) {
+            if (total >= 100) return { label: "Limite 100%", bar: "bg-rose-600", badge: "bg-rose-100 text-rose-700" };
+            if (total >= 70) return { label: "Otimizado", bar: "bg-brisa-orange", badge: "bg-brisa-orangeSoft text-brisa-orangeDeep" };
+            return { label: "Disponível", bar: "bg-emerald-500", badge: "bg-emerald-100 text-emerald-700" };
+        }
+
+        const tabTitles = {
+            dashboard: "Visão Geral",
+            allocation: "Alocação de Pessoas (100% Max)",
+            projects: "Equipes & Projetos",
+            members: "Integrantes (Diretório de Talentos)",
+            profile: "Perfil do Integrante",
+            notes: "Notas Rápidas & Diretrizes"
+        };
+
+        function switchTab(tab) {
+            document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+            document.getElementById(`view-${tab}`).classList.remove("hidden");
+            document.getElementById("pageTitle").textContent = tabTitles[tab];
+
+            const navTab = tab === "profile" ? "members" : tab;
+
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                if (btn.dataset.tab === navTab) {
+                    btn.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-brisa-orange to-brisa-orangeDeep text-white shadow-orange-glow";
+                } else {
+                    btn.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-brisa-navySoft hover:bg-brisa-orangeSoft hover:text-brisa-orange transition-all";
+                }
+            });
+
+            document.querySelectorAll(".mobile-nav-btn").forEach(btn => {
+                if (btn.dataset.tab === navTab) {
+                    btn.className = "mobile-nav-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-brisa-orange text-white";
+                } else {
+                    btn.className = "mobile-nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-brisa-navySoft";
+                }
+            });
+
+            renderAll();
+        }
+
+        function setShiftFilter(shift) {
+            currentShiftFilter = shift;
+            document.querySelectorAll(".shift-btn").forEach(btn => {
+                if (btn.dataset.shift === shift) {
+                    btn.className = "shift-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brisa-orange text-white transition-all";
+                } else {
+                    btn.className = "shift-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-brisa-navy hover:bg-brisa-orangeSoft transition-all";
+                }
+            });
+            renderAllocation();
+        }
+
+        function renderDashboard() {
+            document.getElementById("kpiTotalMembers").textContent = members.length;
+            document.getElementById("kpiTotalProjects").textContent = projects.length;
+
+            const totals = members.map(m => getMemberTotalAllocation(m.id));
+            const avg = Math.round(totals.reduce((a, b) => a + b, 0) / members.length);
+            const atLimit = totals.filter(t => t >= 100).length;
+
+            document.getElementById("kpiAvgAllocation").textContent = `${avg}%`;
+            document.getElementById("kpiAvgBar").style.width = `${Math.min(avg, 100)}%`;
+            document.getElementById("kpiAtLimit").textContent = atLimit;
+
+            const highAlloc = members.filter(m => getMemberTotalAllocation(m.id) >= 85);
+            const alertBox = document.getElementById("dashboardAlert");
+            if (highAlloc.length > 0) {
+                alertBox.classList.remove("hidden");
+                document.getElementById("dashboardAlertText").textContent =
+                    `${highAlloc.map(m => `${m.name} (${getMemberTotalAllocation(m.id)}%)`).join(", ")} está(ão) próximo(s) ou no limite de 100%.`;
+            } else {
+                alertBox.classList.add("hidden");
+            }
+
+            const list = document.getElementById("dashboardAllocationList");
+            list.innerHTML = members.slice(0, 6).map(m => {
+                const total = getMemberTotalAllocation(m.id);
+                const st = getStatusStyle(total);
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-7 h-7 rounded-full ${m.color} text-white font-bold flex items-center justify-center text-[10px]">${m.initials}</div>
+                                <span class="font-bold text-brisa-navy">${m.name}</span>
+                                <span class="text-slate-400 hidden sm:inline">• ${m.shift}</span>
+                            </div>
+                            <span class="font-bold ${total >= 100 ? 'text-rose-600' : 'text-brisa-orangeDeep'}">${total}%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-brisa-orangeSoft rounded-full overflow-hidden">
+                            <div class="h-full ${st.bar} rounded-full transition-all duration-500" style="width: ${Math.min(total, 100)}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Distribuição por Turno
+            const shifts = ["Manhã", "Tarde", "Noite"];
+            document.getElementById("shiftDistribution").innerHTML = shifts.map(sh => {
+                const count = members.filter(m => m.shift === sh).length;
+                const pct = Math.round((count / members.length) * 100);
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span class="text-brisa-navy">${sh}</span>
+                            <span class="text-brisa-orangeDeep font-bold">${count} pessoas (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-brisa-orangeSoft rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-brisa-orangeLight to-brisa-orange rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderAllocation() {
+            const query = (document.getElementById("searchMember")?.value || "").toLowerCase().trim();
+            const grid = document.getElementById("allocationGrid");
+
+            const filtered = members.filter(m => {
+                const matchShift = currentShiftFilter === "Todos" || m.shift === currentShiftFilter;
+                const matchSearch = !query || m.name.toLowerCase().includes(query) || m.role.toLowerCase().includes(query);
+                return matchShift && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-brisa-orangeBorder p-10 text-center text-sm text-slate-500">Nenhum integrante encontrado com esse filtro.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(m => {
+                const total = getMemberTotalAllocation(m.id);
+                const st = getStatusStyle(total);
+                const projs = getMemberProjects(m.id);
+
+                return `
+                    <div class="bg-white rounded-2xl border border-brisa-orangeBorder shadow-warm p-5 flex flex-col justify-between gap-4 hover:shadow-warm-hover transition-all">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-2xl ${m.color} text-white font-bold flex items-center justify-center text-sm shadow-sm">${m.initials}</div>
+                                    <div>
+                                        <h3 class="font-bold text-brisa-navy text-sm">${m.name}</h3>
+                                        <p class="text-xs text-slate-500">${m.role} • ${m.shift}</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${st.badge}">${st.label}</span>
+                            </div>
+
+                            <div class="space-y-1.5 mb-4">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-slate-500">Alocação Atual</span>
+                                    <span class="${total >= 100 ? 'text-rose-600' : 'text-brisa-orangeDeep'}">${total}% / 100%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-brisa-orangeSoft rounded-full overflow-hidden">
+                                    <div class="h-full ${st.bar} rounded-full transition-all duration-300" style="width: ${Math.min(total, 100)}%"></div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Projetos</div>
+                                ${projs.length === 0 ? `<p class="text-xs text-slate-400 italic">Disponível para novos projetos.</p>` :
+                                  projs.map(p => `
+                                    <div class="flex items-center justify-between text-xs bg-brisa-cream px-2.5 py-1.5 rounded-lg border border-brisa-orangeBorder/70">
+                                        <span class="truncate text-brisa-navy font-medium pr-2">${p.title}</span>
+                                        <span class="font-bold text-brisa-orangeDeep shrink-0">${p.pct}%</span>
+                                    </div>
+                                  `).join("")}
+                            </div>
+                        </div>
+
+                        <button onclick="openEditAllocationModal(${m.id})" class="w-full py-2.5 rounded-xl bg-brisa-orangeSoft hover:bg-brisa-orange hover:text-white border border-brisa-orangeBorder text-xs font-bold text-brisa-orangeDeep transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                            Gerenciar Alocação
+                        </button>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById("projectsGrid");
+            grid.innerHTML = projects.map(p => {
+                const statusColors = {
+                    "Em desenvolvimento": "bg-brisa-orangeSoft text-brisa-orangeDeep border border-brisa-orangeBorder",
+                    "Revisão": "bg-amber-50 text-amber-700 border border-amber-200",
+                    "Concluído": "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                };
+
+                return `
+                    <article class="bg-white rounded-3xl border border-brisa-orangeBorder shadow-warm hover:shadow-warm-hover transition-all overflow-hidden flex flex-col justify-between">
+                        <div class="h-2 bg-gradient-to-r from-brisa-orangeLight via-brisa-orange to-brisa-orangeDeep"></div>
+                        <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+                            <div>
+                                <div class="flex items-start justify-between gap-3 mb-3">
+                                    <span class="text-[11px] font-bold px-3 py-1 rounded-full ${statusColors[p.status] || 'bg-slate-100 text-slate-600'}">${p.status}</span>
+                                    <span class="text-xs font-bold text-slate-400">${p.allocations.length} integrantes</span>
+                                </div>
+                                <h3 class="font-display text-lg font-bold text-brisa-navy mb-2">${p.title}</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed mb-4">${p.desc}</p>
+
+                                <div class="space-y-1.5 mb-4">
+                                    <div class="flex justify-between text-xs font-bold">
+                                        <span class="text-slate-500">Progresso</span>
+                                        <span class="text-brisa-orangeDeep">${p.progress || 50}%</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-brisa-orangeSoft rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-brisa-orangeLight to-brisa-orange rounded-full" style="width: ${p.progress || 50}%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${p.tags.map(t => `<span class="px-2.5 py-1 rounded-lg bg-brisa-cream border border-brisa-orangeBorder text-brisa-orangeDeep text-[11px] font-semibold">${t}</span>`).join("")}
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t border-brisa-orangeBorder/70 flex items-center justify-between gap-3">
+                                <div class="flex -space-x-2">
+                                    ${p.allocations.map(a => {
+                                        const m = members.find(x => x.id === a.memberId);
+                                        return `<div title="${m.name} (${a.pct}%)" class="w-8 h-8 rounded-full ${m.color} text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">${m.initials}</div>`;
+                                    }).join("")}
+                                </div>
+                                <button onclick="switchTab('allocation')" class="text-xs font-bold text-brisa-orange hover:underline flex items-center gap-1">
+                                    Ver equipe <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById("checklistContainer");
+            const doneCount = checklist.filter(t => t.done).length;
+            document.getElementById("tasksProgress").textContent = `${doneCount}/${checklist.length} concluídas`;
+
+            container.innerHTML = checklist.map(t => `
+                <label class="flex items-start gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ${t.done ? 'bg-brisa-cream border-brisa-orangeBorder/70' : 'bg-white border-brisa-orangeBorder hover:border-brisa-orange'}">
+                    <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" class="mt-1 w-4 h-4 accent-brisa-orange rounded cursor-pointer">
+                    <div class="flex-1 min-w-0">
+                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brisa-orangeSoft text-brisa-orangeDeep mb-1">${t.owner}</span>
+                        <p class="text-sm ${t.done ? 'line-through text-slate-400' : 'text-brisa-navy font-medium'}">${t.text}</p>
+                    </div>
+                </label>
+            `).join("");
+        }
+
+        // ================= DIRETÓRIO DE INTEGRANTES =================
+        function setDirDeptFilter(dept) {
+            currentDirDeptFilter = dept;
+            document.querySelectorAll(".dir-dept-pill").forEach(btn => {
+                if (btn.dataset.dept === dept) {
+                    btn.className = "dir-dept-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-brisa-orange text-white shadow-sm transition-all";
+                } else {
+                    btn.className = "dir-dept-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-brisa-cream border border-brisa-orangeBorder text-brisa-navy hover:border-brisa-orange transition-all";
+                }
+            });
+            renderMembersDirectory();
+        }
+
+        function renderMembersDirectory() {
+            const grid = document.getElementById("membersDirectoryGrid");
+            if (!grid) return;
+
+            const query = (document.getElementById("dirSearchInput")?.value || "").toLowerCase().trim();
+            const shiftFilter = document.getElementById("dirShiftFilter")?.value || "Todos";
+            const statusFilter = document.getElementById("dirStatusFilter")?.value || "Todos";
+
+            // Atualiza estatísticas rápidas do header do diretório
+            const statTotal = document.getElementById("dirStatTotal");
+            const statAvail = document.getElementById("dirStatAvailable");
+            const statDepts = document.getElementById("dirStatDepts");
+            if (statTotal) statTotal.textContent = members.length;
+            if (statAvail) statAvail.textContent = members.filter(m => getMemberTotalAllocation(m.id) < 100).length;
+            if (statDepts) statDepts.textContent = new Set(members.map(m => m.department)).size;
+
+            const filtered = members.filter(m => {
+                const total = getMemberTotalAllocation(m.id);
+                const skillsText = (m.skills || []).join(" ").toLowerCase();
+                const matchQuery = !query ||
+                    m.name.toLowerCase().includes(query) ||
+                    m.role.toLowerCase().includes(query) ||
+                    m.department.toLowerCase().includes(query) ||
+                    skillsText.includes(query);
+                const matchShift = shiftFilter === "Todos" || m.shift === shiftFilter;
+                const matchDept = currentDirDeptFilter === "Todos" || m.department === currentDirDeptFilter;
+                const matchStatus =
+                    statusFilter === "Todos" ||
+                    (statusFilter === "Disponível" && total < 100) ||
+                    (statusFilter === "No Limite 100%" && total >= 100);
+                return matchQuery && matchShift && matchDept && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-brisa-orangeBorder p-10 text-center text-sm text-slate-500">Nenhum integrante encontrado com os filtros atuais.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(m => {
+                const total = getMemberTotalAllocation(m.id);
+                const st = getStatusStyle(total);
+                const strokeColor = total >= 100 ? "#E11D48" : (total >= 70 ? "#FF5A00" : "#10B981");
+                const radius = 18;
+                const circumference = 2 * Math.PI * radius;
+                const offset = circumference - (Math.min(total, 100) / 100) * circumference;
+
+                return `
+                    <article onclick="openMemberProfile(${m.id})" class="bg-white rounded-3xl border border-slate-200 hover:border-brisa-orange shadow-warm hover:shadow-warm-hover overflow-hidden flex flex-col justify-between cursor-pointer transition-all duration-300 group">
+                        <!-- Topo Estilo Crachá Criativo -->
+                        <div class="h-16 bg-gradient-to-r from-brisa-navy via-brisa-navySoft to-brisa-orange/90 relative px-5 flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/15 text-white backdrop-blur-sm border border-white/20">
+                                ${m.department}
+                            </span>
+                            <span class="text-[10px] font-bold text-orange-100 flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3 h-3"></i> ${m.shift}
+                            </span>
+                        </div>
+
+                        <div class="px-5 pb-5 -mt-8 flex-1 flex flex-col justify-between gap-4 relative z-10">
+                            <div>
+                                <!-- Avatar + Anel SVG de Alocação -->
+                                <div class="flex items-end justify-between gap-3 mb-3">
+                                    <div class="relative">
+                                        <div class="w-16 h-16 rounded-2xl ${m.color} text-white font-display font-bold flex items-center justify-center text-xl shadow-md ring-4 ring-white group-hover:scale-105 transition-transform">
+                                            ${m.initials}
+                                        </div>
+                                        ${m.profileComplete ? `<span title="Perfil Campeão" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-white ring-2 ring-white flex items-center justify-center"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>` : ``}
+                                    </div>
+
+                                    <!-- Medidor Circular SVG -->
+                                    <div class="flex items-center gap-2 bg-brisa-cream border border-brisa-orangeBorder rounded-2xl px-2.5 py-1.5" title="Alocação Atual">
+                                        <div class="relative w-10 h-10 flex items-center justify-center">
+                                            <svg class="w-10 h-10 -rotate-90" viewBox="0 0 44 44">
+                                                <circle cx="22" cy="22" r="${radius}" fill="none" stroke="#FFE6D5" stroke-width="4"/>
+                                                <circle cx="22" cy="22" r="${radius}" fill="none" stroke="${strokeColor}" stroke-width="4" stroke-linecap="round"
+                                                    stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" class="transition-all duration-500"/>
+                                            </svg>
+                                            <span class="absolute text-[9px] font-extrabold text-brisa-navy">${total}%</span>
+                                        </div>
+                                        <div class="leading-tight pr-1">
+                                            <div class="text-[9px] font-bold uppercase text-slate-400">Capacidade</div>
+                                            <div class="text-[10px] font-bold ${total >= 100 ? 'text-rose-600' : 'text-brisa-orangeDeep'}">${st.label}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h3 class="font-display font-bold text-brisa-navy text-base group-hover:text-brisa-orange transition-colors leading-tight">${m.name}</h3>
+                                <p class="text-xs font-medium text-slate-500 mt-0.5">${m.role} • <span class="text-brisa-navy font-semibold">${m.years}</span></p>
+
+                                <!-- Chips de Competências -->
+                                <div class="flex flex-wrap gap-1.5 mt-3">
+                                    ${(m.skills || []).slice(0, 3).map(sk => `
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-brisa-navySoft text-[10px] font-semibold">${sk}</span>
+                                    `).join("")}
+                                </div>
+                            </div>
+
+                            <!-- Ações Rápidas (GitHub, Jira e Ver Perfil) -->
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <a href="${m.github}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir GitHub" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-brisa-navy hover:text-white text-brisa-navy flex items-center justify-center transition-colors">
+                                        <i data-lucide="github" class="w-4 h-4"></i>
+                                    </a>
+                                    <a href="${m.jira}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir Jira" class="w-9 h-9 rounded-xl bg-brisa-orangeSoft hover:bg-brisa-orange hover:text-white text-brisa-orangeDeep flex items-center justify-center transition-colors">
+                                        <i data-lucide="kanban-square" class="w-4 h-4"></i>
+                                    </a>
+                                </div>
+                                <button type="button" onclick="event.stopPropagation(); openMemberProfile(${m.id})" class="flex-1 py-2 px-3 rounded-xl bg-brisa-orangeSoft group-hover:bg-gradient-to-r group-hover:from-brisa-orange group-hover:to-brisa-orangeDeep group-hover:text-white text-xs font-bold text-brisa-orangeDeep transition-all flex items-center justify-center gap-1.5">
+                                    Ver Perfil
+                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        function openMemberProfile(memberId) {
+            activeProfileId = memberId;
+            activeProfileTab = "perfil";
+            switchTab("profile");
+        }
+
+        function switchProfileInnerTab(tab) {
+            activeProfileTab = tab;
+            renderMemberProfile();
+        }
+
+        function renderMemberProfile() {
+            const container = document.getElementById("memberProfileContainer");
+            if (!container || !activeProfileId) return;
+
+            const m = members.find(x => x.id === activeProfileId);
+            if (!m) return;
+
+            const totalAlloc = getMemberTotalAllocation(m.id);
+            const st = getStatusStyle(totalAlloc);
+            const memberProjs = getMemberProjects(m.id);
+            const strokeColor = totalAlloc >= 100 ? "#E11D48" : (totalAlloc >= 70 ? "#FF5A00" : "#10B981");
+            const radius = 26;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (Math.min(totalAlloc, 100) / 100) * circumference;
+
+            // Colegas que dividem projetos com este integrante
+            const teammateIds = new Set();
+            memberProjs.forEach(mp => {
+                const proj = projects.find(p => p.id === mp.projectId);
+                if (proj) proj.allocations.forEach(a => { if (a.memberId !== m.id) teammateIds.add(a.memberId); });
+            });
+            const teammates = Array.from(teammateIds).map(id => members.find(x => x.id === id)).filter(Boolean);
+
+            container.innerHTML = `
+                <!-- Hero Card Bento Assimétrico -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-8 rounded-3xl bg-gradient-to-br from-brisa-navy via-brisa-navySoft to-[#173A7A] text-white p-6 sm:p-8 shadow-warm relative overflow-hidden flex flex-col justify-between gap-6">
+                        <div class="absolute -right-14 -top-14 w-64 h-64 rounded-full bg-brisa-orange/25 blur-3xl pointer-events-none"></div>
+                        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center gap-5">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl ${m.color} text-white font-display text-3xl sm:text-4xl font-bold flex items-center justify-center ring-4 ring-white/20 shadow-xl shrink-0">
+                                ${m.initials}
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-brisa-orange text-white text-[10px] font-bold uppercase tracking-wider">${m.department}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-orange-100 text-[10px] font-semibold">${m.shift}</span>
+                                    ${m.profileComplete ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold"><i data-lucide="trophy" class="w-3 h-3"></i> Perfil Campeão</span>` : ``}
+                                </div>
+                                <h2 class="font-display text-2xl sm:text-3xl font-bold leading-tight">${m.name}</h2>
+                                <p class="text-sm text-slate-300 font-medium">${m.role} • <span class="text-white font-bold">${m.years} de empresa</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Ações Principais Diretas no Hero -->
+                        <div class="relative z-10 flex flex-wrap items-center gap-2.5 pt-4 border-t border-white/10">
+                            <a href="${m.github}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-brisa-navy hover:bg-brisa-orangeSoft text-xs font-bold transition-all shadow-sm">
+                                <i data-lucide="github" class="w-4 h-4"></i> GitHub
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-60"></i>
+                            </a>
+                            <a href="${m.jira}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brisa-orange hover:bg-brisa-orangeDeep text-white text-xs font-bold transition-all shadow-orange-glow">
+                                <i data-lucide="kanban-square" class="w-4 h-4"></i> Workspace Jira
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-80"></i>
+                            </a>
+                            <button onclick="openQrCodeModal(${m.id})" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-all">
+                                <i data-lucide="qr-code" class="w-4 h-4"></i> Crachá QR
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card Medidor de Capacidade em Destaque -->
+                    <div class="lg:col-span-4 rounded-3xl bg-white border border-brisa-orangeBorder shadow-warm p-6 flex flex-col justify-between gap-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Capacidade Atual</span>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${st.badge}">${st.label}</span>
+                        </div>
+                        <div class="flex items-center gap-5 my-1">
+                            <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                                <svg class="w-20 h-20 -rotate-90" viewBox="0 0 64 64">
+                                    <circle cx="32" cy="32" r="${radius}" fill="none" stroke="#FFE6D5" stroke-width="6"/>
+                                    <circle cx="32" cy="32" r="${radius}" fill="none" stroke="${strokeColor}" stroke-width="6" stroke-linecap="round"
+                                        stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" class="transition-all duration-500"/>
+                                </svg>
+                                <span class="absolute font-display text-lg font-bold text-brisa-navy">${totalAlloc}%</span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="text-xs text-slate-500">Disponível para alocar</div>
+                                <div class="font-display text-2xl font-bold text-brisa-orangeDeep">${Math.max(0, 100 - totalAlloc)}%</div>
+                                <div class="text-[11px] text-slate-400">${memberProjs.length} projeto(s) ativo(s)</div>
+                            </div>
+                        </div>
+                        <button onclick="openEditAllocationModal(${m.id})" class="w-full py-2.5 rounded-xl bg-brisa-orangeSoft hover:bg-brisa-orange hover:text-white border border-brisa-orangeBorder text-xs font-bold text-brisa-orangeDeep transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Ajustar Alocação
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Abas em formato Segmented Control -->
+                <div class="inline-flex p-1 rounded-2xl bg-white border border-slate-200 shadow-sm mt-6">
+                    <button onclick="switchProfileInnerTab('perfil')" class="px-5 py-2 rounded-xl text-xs font-bold transition-all ${activeProfileTab === 'perfil' ? 'bg-brisa-orange text-white shadow-sm' : 'text-slate-500 hover:text-brisa-navy'}">
+                        Visão Bento (Perfil)
+                    </button>
+                    <button onclick="switchProfileInnerTab('postagens')" class="px-5 py-2 rounded-xl text-xs font-bold transition-all ${activeProfileTab === 'postagens' ? 'bg-brisa-orange text-white shadow-sm' : 'text-slate-500 hover:text-brisa-navy'}">
+                        Projetos & Atividades (${memberProjs.length})
+                    </button>
+                </div>
+
+                ${activeProfileTab === 'perfil' ? `
+                <!-- Bento Grid de Informações -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-5">
+                    <!-- Bloco 1: Identidade & Trajetória -->
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-warm p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-brisa-orange flex items-center gap-1.5">
+                                <i data-lucide="briefcase" class="w-4 h-4"></i> Trajetória na Empresa
+                            </h3>
+                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">${m.matricula}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="p-3 rounded-2xl bg-brisa-cream border border-brisa-orangeBorder/60">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Tempo</div>
+                                <div class="font-display text-lg font-bold text-brisa-navy mt-0.5">${m.years}</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-brisa-cream border border-brisa-orangeBorder/60">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Admissão</div>
+                                <div class="font-bold text-brisa-navy mt-1">${m.admission}</div>
+                            </div>
+                        </div>
+                        <div class="space-y-2.5 text-xs pt-1">
+                            <div class="flex justify-between gap-2"><span class="text-slate-400">Unidade</span><span class="font-semibold text-brisa-navy text-right">${m.unit}</span></div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-400">E-mail</span><span class="font-semibold text-brisa-navy truncate">${m.email}</span></div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-400">Formação</span><span class="font-semibold text-brisa-navy text-right">${m.institution}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Bloco 2: Stack, Skills & Cursos -->
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-warm p-6 space-y-5">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-brisa-orange flex items-center gap-1.5 mb-3">
+                                <i data-lucide="cpu" class="w-4 h-4"></i> Competências & Stack
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                ${m.skills.map((s, idx) => `<span class="px-3 py-1.5 rounded-xl text-xs font-bold ${idx % 2 === 0 ? 'bg-brisa-orangeSoft text-brisa-orangeDeep border border-brisa-orangeBorder' : 'bg-brisa-navy text-white'}">${s}</span>`).join("")}
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100">
+                            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Cursos em Destaque</h4>
+                            <ul class="space-y-2">
+                                ${m.courses.map(c => `<li class="flex items-center gap-2 text-xs font-semibold text-brisa-navy"><span class="w-2 h-2 rounded-full bg-brisa-orange shrink-0"></span>${c}</li>`).join("")}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Bloco 3: Conquistas & Colegas -->
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-warm p-6 space-y-5 md:col-span-2 lg:col-span-1">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-brisa-orange flex items-center gap-1.5 mb-3">
+                                <i data-lucide="award" class="w-4 h-4"></i> Reconhecimentos
+                            </h3>
+                            ${m.recognitions.length === 0
+                                ? `<p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">Nenhum reconhecimento registrado ainda.</p>`
+                                : `<div class="flex flex-wrap gap-2">${m.recognitions.map(r => `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-brisa-orange"></i>${r}</span>`).join("")}</div>`}
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Conexões de Equipe</h4>
+                                <span class="text-[11px] font-bold text-brisa-orange">${teammates.length}</span>
+                            </div>
+                            ${teammates.length === 0 ? `<p class="text-xs text-slate-400 italic">Sem colegas compartilhando projetos.</p>` : `
+                                <div class="flex flex-wrap gap-2">
+                                    ${teammates.map(tm => `
+                                        <button onclick="openMemberProfile(${tm.id})" class="inline-flex items-center gap-2 pr-3 pl-1.5 py-1.5 rounded-full border border-slate-200 hover:border-brisa-orange hover:bg-brisa-orangeSoft transition-all">
+                                            <span class="w-6 h-6 rounded-full ${tm.color} text-white text-[9px] font-bold flex items-center justify-center">${tm.initials}</span>
+                                            <span class="text-xs font-bold text-brisa-navy">${tm.name.split(" ")[0]}</span>
+                                        </button>
+                                    `).join("")}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+                ` : `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+                    <div class="space-y-3">
+                        <h3 class="font-display text-base font-bold text-brisa-navy">Projetos Alocados</h3>
+                        ${memberProjs.length === 0 ? `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">Nenhum projeto alocado no momento.</div>` : memberProjs.map(mp => `
+                            <div class="bg-white rounded-2xl border border-brisa-orangeBorder shadow-warm p-5 flex items-center justify-between gap-4">
+                                <div>
+                                    <h4 class="font-bold text-brisa-navy text-sm">${mp.title}</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5">Alocação dedicada no hackathon</p>
+                                </div>
+                                <span class="px-3.5 py-1.5 rounded-full bg-brisa-orangeSoft text-brisa-orangeDeep font-bold text-xs shrink-0">${mp.pct}%</span>
+                            </div>
+                        `).join("")}
+                    </div>
+                    <div class="space-y-3">
+                        <h3 class="font-display text-base font-bold text-brisa-navy">Feed de Atividades (Fictício)</h3>
+                        ${m.posts.map(post => `
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-warm p-5 space-y-2">
+                                <div class="flex items-center justify-between text-xs text-slate-400">
+                                    <span class="font-bold text-brisa-navy">${m.name}</span>
+                                    <span>${post.date}</span>
+                                </div>
+                                <p class="text-sm text-slate-700 leading-relaxed">${post.text}</p>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+                `}
+            `;
+
+            lucide.createIcons();
+        }
+
+        function openQrCodeModal(memberId) {
+            const m = members.find(x => x.id === memberId);
+            if (!m) return;
+            document.getElementById("qrMemberName").textContent = m.name;
+            document.getElementById("qrMemberMeta").textContent = `${m.role} • ${m.department}`;
+            document.getElementById("qrMemberId").textContent = `MAT: ${m.matricula}`;
+            const modal = document.getElementById("qrCodeModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeQrCodeModal() {
+            const modal = document.getElementById("qrCodeModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        // ================= MODAL: NOVO PROJETO =================
+        function openNewProjectModal() {
+            const list = document.getElementById("memberSelectorList");
+            list.innerHTML = members.map(m => {
+                const current = getMemberTotalAllocation(m.id);
+                const avail = Math.max(0, 100 - current);
+                return `
+                    <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-brisa-cream border border-brisa-orangeBorder">
+                        <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                            <input type="checkbox" value="${m.id}" onchange="updateNewProjCount()" class="np-member-check w-4 h-4 accent-brisa-orange rounded">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-brisa-navy truncate">${m.name}</div>
+                                <div class="text-[11px] text-slate-500">Atual: ${current}% · Livre: <strong class="${avail === 0 ? 'text-rose-600' : 'text-emerald-600'}">${avail}%</strong></div>
+                            </div>
+                        </label>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <input type="number" id="npPct-${m.id}" min="5" max="100" step="5" value="${Math.min(25, avail || 20)}" class="w-16 px-2 py-1 text-xs font-bold text-center rounded-lg border border-brisa-orangeBorder bg-white focus:border-brisa-orange focus:outline-none">
+                            <span class="text-xs font-bold text-brisa-orangeDeep">%</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("modalValidationMsg").classList.add("hidden");
+            updateNewProjCount();
+            const modal = document.getElementById("newProjectModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function updateNewProjCount() {
+            const checked = document.querySelectorAll(".np-member-check:checked").length;
+            const badge = document.getElementById("selectedCountBadge");
+            badge.textContent = `${checked}/5 selecionados`;
+            badge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${checked >= 2 && checked <= 5 ? 'bg-emerald-100 text-emerald-700' : 'bg-brisa-orangeSoft text-brisa-orangeDeep'}`;
+        }
+
+        function closeNewProjectModal() {
+            const modal = document.getElementById("newProjectModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        document.getElementById("newProjectForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById("modalValidationMsg");
+            const errText = errBox.querySelector("span");
+            const checked = Array.from(document.querySelectorAll(".np-member-check:checked"));
+
+            if (checked.length < 2 || checked.length > 5) {
+                errText.textContent = "A regra do hackathon exige de 2 a 5 integrantes por equipe.";
+                errBox.classList.remove("hidden");
+                lucide.createIcons();
+                return;
+            }
+
+            const newAllocs = [];
+            for (const cb of checked) {
+                const id = parseInt(cb.value, 10);
+                const addPct = parseInt(document.getElementById(`npPct-${id}`).value, 10) || 0;
+                const current = getMemberTotalAllocation(id);
+                if (current + addPct > 100) {
+                    const m = members.find(x => x.id === id);
+                    errText.textContent = `Bloqueado! ${m.name} já possui ${current}% e chegaria a ${current + addPct}%.`;
+                    errBox.classList.remove("hidden");
+                    lucide.createIcons();
+                    return;
+                }
+                newAllocs.push({ memberId: id, pct: addPct });
+            }
+
+            projects.unshift({
+                id: Date.now(),
+                title: document.getElementById("npTitle").value.trim(),
+                desc: document.getElementById("npDesc").value.trim(),
+                status: document.getElementById("npStatus").value,
+                progress: 15,
+                tags: ["MVP", "Fictício", `${checked.length} integrantes`],
+                allocations: newAllocs
+            });
+
+            closeNewProjectModal();
+            e.target.reset();
+            switchTab("projects");
+            showToast("Novo projeto criado no brisafólio!");
+        });
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastText").textContent = msg;
+            toast.classList.remove("opacity-0", "translate-y-2");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+            }, 3200);
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderAllocation();
+            renderProjects();
+            renderMembersDirectory();
+            renderMemberProfile();
+            renderChecklist();
+            lucide.createIcons();
+        }
+
+        window.onload = () => {
+            renderAll();
+        };
+    </script>
+</body>
+</html>
+Skip to main content
+AlocaSquad
+Gemini
+quero que vc crie uma aplicação para resolver um problema que tenho, o problema é:
+O desafio consiste em criar um sistema de gerenciamento de pessoas com alocação máxima de 100%.
+Um portfólio de squads é um sistema de gerenciamento de pessoas e projetos. Ele reúne num só lugar as equipes da empresa, quem faz parte de cada uma, quanto do tempo de cada pessoa está comprometido e em quais projetos cada squad está trabalhando.
+Hoje essa informação costuma ficar espalhada em planilhas, quadros e conversas. Com o portfólio, um gestor abre uma tela e entende como o time está distribuído e onde falta ou sobra gente.
+Gemini Helium
+Ran for 11 s
+
+Worked for 11 s
+Vou configurar o banco de dados Firebase Firestore (com autenticação Google) para que seu Portfólio de Squads salve equipes, pessoas, projetos e alocações com segurança e persistência entre sessões.
+Por favor, confirme a configuração na janela exibida para começarmos a construir a aplicação.
+Firebase terms accepted, continue setting up database.
+Gemini Helium
+Ran for 3 min 56 s
+
+Worked for 3 min 57 s
+Provisionar Firebase e planejar dados
+Concluída
+Definir modelo de dados e regras de 100%
+Concluída
+Construir componentes e visualizações do portfólio
+Concluída
+Integrar modais de alocação e matriz interativa
+Concluída
+Verificar e compilar aplicação
+Concluída
+O AlocaSquad está pronto e já vem com um cenário inicial de squads, pessoas, projetos e lacunas abertas para você testar imediatamente. Toda criação ou edição de alocação — no botão Nova alocação, no rebalanceamento de cada pessoa ou diretamente nas células da Matriz — bloqueia automaticamente qualquer soma acima de 100%, mostrando o saldo livre e permitindo encaixar pessoas disponíveis nas demandas abertas.
+O provisionamento automático do Firebase retornou um erro de permissão na sua conta (The caller does not have permission), por isso os dados estão sendo salvos localmente no navegador com opções de exportar/importar backup em JSON e exportar CSV na Matriz; caso queira sincronização em nuvem depois, libere a permissão de criação de projetos Firebase ou envie suas credenciais.
+quero que vc ajuste as cores deixando com da cor dessa logo e deixa a interface mais amigavel
+WhatsApp Image 2026-12-21 at 16.39.03 (1).jpeg
+WhatsApp Image 2026-12-21 at 16.39.03 (1).jpeg
+Gemini Helium
+Ran for 1 min 52 s
+
+Worked for 1 min 52 s
+Aplicar paleta da logo brisafólio
+Concluída
+Integrar logo e suavizar navegação
+Concluída
+Deixar telas e modais mais amigáveis
+Concluída
+Verificar e compilar aplicação
+Concluída
+A interface agora usa a logo e as cores oficiais do brisafólio — laranja vibrante nos botões e destaques principais, azul marinho nos títulos e na navegação, e tons suaves de azul e âmbar nos gráficos e squads.
+Também suavizei o visual com cantos mais arredondados, avatares e barras de capacidade circulares, mais espaço entre os blocos e textos mais diretos e acolhedores (como “Como o time está hoje”, “Quem pode ajudar agora” e “Onde precisamos de reforço”), mantendo o bloqueio rígido de 100% por pessoa.
+faça um extremamente parecido com esse apenas deixando as bordas mais redondas e deixando a interface mais bonita, usando as cores que estão nesse html
+Paste December 22, 2026 - 2:27PM
+Gemini Helium
+Canceled
+
+Canceled · 3 of 4 done
+
+Thought for 2 min 28 s
+
+Read 11 files
+Analisar HTML e paleta brisafólio
+Concluída
+Configurar cores, fontes e dados
+Concluída
+Criar as 6 telas arredondadas
+Concluída
+Integrar app shell, persistência e validar
+Cancelado
+Failed to restore from
+Snapshot from quero que vc ajuste as cores deixando com da cor dessa logo e deixa a interface mais amigavel
+Manual edit
+Edited 24 files
+index.html
+src/App.tsx
+src/components/BrisafolioLogo.tsx
+src/components/modals/BrisafolioModals.tsx
+src/components/views/AllocationView.tsx
+src/components/views/DashboardView.tsx
+src/components/views/MemberProfileView.tsx
+src/components/views/MembersDirectoryView.tsx
+src/components/views/NotesView.tsx
+src/components/views/ProjectsGridView.tsx
+src/data/brisafolioData.ts
+src/index.css
+src/types/brisafolio.ts
+src/types/portfolio.ts
+src/data/seedData.ts
+src/utils/allocation.ts
+src/components/ui/Primitives.tsx
+src/components/modals/AllocationModal.tsx
+src/components/modals/EntityModals.tsx
+src/components/views/OverviewView.tsx
+src/components/views/SquadsView.tsx
+src/components/views/PeopleView.tsx
+src/components/views/ProjectsView.tsx
+src/components/views/MatrixView.tsx
+faça um extremamente parecido com esse apenas deixando as bordas mais redondas e deixando a interface mais bonita, usando as cores que estão nesse html
+Paste December 22, 2026 - 2:31PM
+Gemini Helium
+Ran for 1 min 14 s
+
+Worked for 1 min 14 s
+Revisar estrutura atual e paleta do HTML
+Concluída
+Atualizar cores e tema com bordas mais redondas
+Não iniciada
+Refinar visual da sidebar, dashboard e views
+Não iniciada
+Polir perfil bento, diretório e modais
+Não iniciada
+Verificar e compilar aplicação
+Não iniciada
+Restored from
+Snapshot from quero que vc ajuste as cores deixando com da cor dessa logo e deixa a interface mais amigavel
+Use as setas para cima e para baixo, Home e End para navegar entre os turnos, Enter para acessar um deles diretamente e Esc para voltar ao chat.
+faça um extremamente parecido com esse apenas deixando as bordas mais redondas e deixando a interface mais bonita, usando as cores que estão nesse html
+
+Nenhum arquivo escolhidoNenhum arquivo escolhido
+
+/
+
+102
+Restaurado do checkpoint

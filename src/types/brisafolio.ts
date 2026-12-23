@@ -1,0 +1,154 @@
+export type Department =
+  | 'Desenvolvimento'
+  | 'Design'
+  | 'Produto & Gestão'
+  | 'Dados & Analytics'
+  | 'Infraestrutura';
+
+export type Shift = 'Manhã' | 'Tarde' | 'Noite';
+
+export type ProjectStatus = 'Planejado' | 'Em andamento' | 'Em revisão' | 'Concluído';
+
+export type VacationStatus = 'Confirmada' | 'Em aprovação' | 'Em andamento' | 'Concluída';
+
+export type Seniority = 'Júnior' | 'Pleno' | 'Sênior' | 'Especialista';
+
+export type GroupStatus = 'Ativa' | 'Pausada' | 'Encerrada';
+
+export type ProjectPriority = 'Alta' | 'Média' | 'Baixa';
+
+export interface MemberPost {
+  id: string;
+  date: string;
+  text: string;
+}
+
+export interface Member {
+  id: string;
+  name: string;
+  role: string;
+  department: Department;
+  seniority?: Seniority;
+  shift: Shift;
+  initials: string;
+  avatarBg: string; // Tailwind bg class from orange/navy/blue palette
+  photoUrl?: string; // Resized base64 data URL or safe https:// image URL
+  bio?: string; // Short personal bio shown on the member profile
+  company: string;
+  unit: string;
+  email: string;
+  admission: string; // DD/MM/YYYY
+  tenure: string;
+  matricula: string;
+  github: string;
+  jira: string;
+  education: string;
+  courses: string[];
+  skills: string[];
+  recognitions: string[];
+  highlightProfile: boolean;
+  posts: MemberPost[];
+}
+
+export interface ResponsibleGroup {
+  id: string;
+  name: string;
+  area: string;
+  mission: string;
+  leadId: string;
+  status?: GroupStatus;
+  accent: 'orange' | 'navy' | 'blue';
+}
+
+export type TaskStatus = 'A fazer' | 'Em andamento' | 'Concluída';
+
+export interface ProjectTask {
+  id: string;
+  title: string;
+  assigneeId?: string;
+  status: TaskStatus;
+  priority: 'Alta' | 'Média' | 'Baixa';
+  dueDate?: string;
+}
+
+export interface ProjectAllocation {
+  memberId: string;
+  pct: number; // 5..100
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  description: string;
+  logo?: string; // Image URL (/src/assets/images/..., data URL) or preset key ('svg:zap', etc.)
+  groupId: string; // Grupo responsável pelo projeto
+  status: ProjectStatus;
+  priority?: ProjectPriority;
+  progress: number; // 0..100
+  startDate: string; // YYYY-MM-DD (Início do período de entrega)
+  dueDate: string; // YYYY-MM-DD (Fim do período de entrega)
+  systems?: string[]; // Sistemas atendidos pelo projeto
+  tags: string[];
+  allocations: ProjectAllocation[];
+  tasks?: ProjectTask[]; // Tarefas operacionais do projeto
+}
+
+export interface VacationEntry {
+  id: string;
+  memberId: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  backupMemberId: string | null;
+  status: VacationStatus;
+  notes?: string;
+}
+
+export type SystemCategory =
+  | 'Aplicativo'
+  | 'Portal Web'
+  | 'Plataforma & API'
+  | 'Dados & BI'
+  | 'Corporativo'
+  | 'Operações';
+
+export type SystemStatus = 'Ativo' | 'Em evolução' | 'Homologação';
+
+export interface IntegratedSystem {
+  id: string;
+  name: string;
+  description: string;
+  category: SystemCategory;
+  url: string;
+  status: SystemStatus;
+  ownerGroupId?: string;
+}
+
+export interface BrisafolioState {
+  version: number;
+  environmentLabel: string;
+  members: Member[];
+  groups: ResponsibleGroup[];
+  systems: IntegratedSystem[];
+  projects: Project[];
+  vacations: VacationEntry[];
+  updatedAt: string;
+}
+
+export type ActiveTab =
+  | 'dashboard'
+  | 'hub'
+  | 'analytics'
+  | 'allocation'
+  | 'projects'
+  | 'groups'
+  | 'systems'
+  | 'members'
+  | 'vacations'
+  | 'profile'
+  | 'group-detail';
+
+export interface ToastItem {
+  id: string;
+  type: 'success' | 'error' | 'info';
+  text: string;
+}
