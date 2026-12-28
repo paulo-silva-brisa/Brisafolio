@@ -1,0 +1,6 @@
+{
+  "name": "AlocaSquad",
+  "description": "Portfólio de squads e gerenciamento de pessoas com limite rígido de alocação de 100%.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

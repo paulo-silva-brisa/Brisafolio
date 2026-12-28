@@ -1,0 +1,2518 @@
+{
+  "version": 6,
+  "environmentLabel": "Homologação · Dados Fictícios",
+  "updatedAt": "2026-12-23T19:01:51.270Z",
+  "groups": [
+    {
+      "id": "grp-comercial",
+      "name": "Core Comercial",
+      "area": "Receita & Checkout",
+      "mission": "Sustentar conversão, faturamento recorrente e evolução dos meios de pagamento.",
+      "leadId": "m-rafael",
+      "status": "Ativa",
+      "accent": "orange"
+    },
+    {
+      "id": "grp-canais",
+      "name": "Canais Digitais",
+      "area": "Experiência do Cliente",
+      "mission": "Evoluir aplicativo, portal web e jornadas de autoatendimento residencial.",
+      "leadId": "m-mariana",
+      "status": "Ativa",
+      "accent": "blue"
+    },
+    {
+      "id": "grp-plataforma",
+      "name": "Plataforma & Dados",
+      "area": "Engenharia de Base",
+      "mission": "Garantir APIs escaláveis, observabilidade e governança analítica corporativa.",
+      "leadId": "m-bruno",
+      "status": "Ativa",
+      "accent": "navy"
+    },
+    {
+      "id": "grp-b2b",
+      "name": "Expansão B2B",
+      "area": "Mercado Corporativo",
+      "mission": "Digitalizar propostas, contratos e atendimento consultivo para empresas.",
+      "leadId": "m-camila",
+      "status": "Ativa",
+      "accent": "blue"
+    },
+    {
+      "id": "grp-operacoes",
+      "name": "Operações & Automação",
+      "area": "Eficiência Interna",
+      "mission": "Automatizar rotinas de atendimento, monitoramento e relatórios gerenciais.",
+      "leadId": "m-gabriel",
+      "status": "Ativa",
+      "accent": "orange"
+    },
+    {
+      "id": "grp-seguranca",
+      "name": "Segurança & Compliance",
+      "area": "Proteção & LGPD",
+      "mission": "Assegurar privacidade de dados, controle de acesso e conformidade regulatória.",
+      "leadId": "m-helena",
+      "status": "Pausada",
+      "accent": "navy"
+    }
+  ],
+  "systems": [
+    {
+      "id": "sys-app-canino",
+      "name": "App Canino",
+      "description": "Aplicativo de identificação digital, carteira de cuidados e benefícios pet para colaboradores.",
+      "category": "Aplicativo",
+      "url": "https://canino.exemplo.com.br",
+      "status": "Homologação",
+      "ownerGroupId": "grp-canais"
+    },
+    {
+      "id": "sys-portal-rh",
+      "name": "Portal RH",
+      "description": "Portal interno de serviços de pessoas, benefícios corporativos e solicitações.",
+      "category": "Portal Web",
+      "url": "https://rh.exemplo.com.br",
+      "status": "Ativo",
+      "ownerGroupId": "grp-canais"
+    },
+    {
+      "id": "sys-api-beneficios",
+      "name": "API de Benefícios",
+      "description": "Serviço de integração que valida elegibilidade e ativa benefícios dos colaboradores.",
+      "category": "Plataforma & API",
+      "url": "https://api-beneficios.exemplo.com.br/docs",
+      "status": "Homologação",
+      "ownerGroupId": "grp-plataforma"
+    },
+    {
+      "id": "sys-gateway-pix",
+      "name": "Gateway Pix",
+      "description": "Orquestrador de cobranças, QR Code dinâmico e conciliação instantânea via Pix.",
+      "category": "Plataforma & API",
+      "url": "https://pix.exemplo.com.br",
+      "status": "Em evolução",
+      "ownerGroupId": "grp-comercial"
+    },
+    {
+      "id": "sys-erp-financeiro",
+      "name": "ERP Financeiro",
+      "description": "Núcleo contábil, faturamento recorrente e baixa automática de recebimentos.",
+      "category": "Corporativo",
+      "url": "https://erp.exemplo.com.br",
+      "status": "Ativo",
+      "ownerGroupId": "grp-comercial"
+    },
+    {
+      "id": "sys-checkout-web",
+      "name": "Checkout Web",
+      "description": "Fluxo de contratação e pagamento online para planos residenciais e digitais.",
+      "category": "Portal Web",
+      "url": "https://checkout.exemplo.com.br",
+      "status": "Ativo",
+      "ownerGroupId": "grp-comercial"
+    },
+    {
+      "id": "sys-motor-risco",
+      "name": "Motor de Risco",
+      "description": "Avaliação antifraude em tempo real com regras adaptativas para transações de cartão.",
+      "category": "Plataforma & API",
+      "url": "https://antifraude.exemplo.com.br",
+      "status": "Homologação",
+      "ownerGroupId": "grp-comercial"
+    },
+    {
+      "id": "sys-api-cartoes",
+      "name": "API de Cartões",
+      "description": "Integração segura com adquirentes para tokenização e autorização de pagamentos.",
+      "category": "Plataforma & API",
+      "url": "https://cartoes.exemplo.com.br/docs",
+      "status": "Ativo",
+      "ownerGroupId": "grp-comercial"
+    },
+    {
+      "id": "sys-app-cliente",
+      "name": "App Cliente",
+      "description": "Aplicativo principal de autoatendimento, faturas e suporte residencial.",
+      "category": "Aplicativo",
+      "url": "https://app.exemplo.com.br",
+      "status": "Em evolução",
+      "ownerGroupId": "grp-canais"
+    },
+    {
+      "id": "sys-hub-diag",
+      "name": "Hub de Diagnóstico",
+      "description": "Plataforma de telemetria de rede, teste de velocidade e reinício remoto de equipamentos.",
+      "category": "Operações",
+      "url": "https://diagnostico.exemplo.com.br",
+      "status": "Homologação",
+      "ownerGroupId": "grp-canais"
+    },
+    {
+      "id": "sys-portal-chamados",
+      "name": "Portal de Chamados",
+      "description": "Central web de acompanhamento e abertura inteligente de ordens de serviço.",
+      "category": "Portal Web",
+      "url": "https://chamados.exemplo.com.br",
+      "status": "Ativo",
+      "ownerGroupId": "grp-canais"
+    },
+    {
+      "id": "sys-lakehouse",
+      "name": "Lakehouse Corporativo",
+      "description": "Repositório analítico unificado para bases financeiras, operacionais e de clientes.",
+      "category": "Dados & BI",
+      "url": "https://lakehouse.exemplo.com.br",
+      "status": "Em evolução",
+      "ownerGroupId": "grp-plataforma"
+    },
+    {
+      "id": "sys-powerbi",
+      "name": "Power BI",
+      "description": "Workspace executivo com painéis consolidados de receita, churn e capacidade.",
+      "category": "Dados & BI",
+      "url": "https://bi.exemplo.com.br",
+      "status": "Ativo",
+      "ownerGroupId": "grp-plataforma"
+    },
+    {
+      "id": "sys-pipeline-dbt",
+      "name": "Pipeline dbt",
+      "description": "Camada de transformação, testes de qualidade e linhagem de dados corporativos.",
+      "category": "Dados & BI",
+      "url": "https://dbt.exemplo.com.br",
+      "status": "Ativo",
+      "ownerGroupId": "grp-plataforma"
+    },
+    {
+      "id": "sys-crm-b2b",
+      "name": "CRM B2B",
+      "description": "Gestão de funil corporativo, histórico de clientes e oportunidades comerciais.",
+      "category": "Corporativo",
+      "url": "https://crm-b2b.exemplo.com.br",
+      "status": "Ativo",
+      "ownerGroupId": "grp-b2b"
+    },
+    {
+      "id": "sys-portal-contratos",
+      "name": "Portal de Contratos",
+      "description": "Geração de propostas digitais, minutas e coleta de assinatura eletrônica B2B.",
+      "category": "Portal Web",
+      "url": "https://contratos.exemplo.com.br",
+      "status": "Homologação",
+      "ownerGroupId": "grp-b2b"
+    },
+    {
+      "id": "sys-noc",
+      "name": "Monitoramento NOC",
+      "description": "Painel em tempo real de disponibilidade, incidentes e indicadores de SLA.",
+      "category": "Operações",
+      "url": "https://noc.exemplo.com.br",
+      "status": "Ativo",
+      "ownerGroupId": "grp-operacoes"
+    },
+    {
+      "id": "sys-n8n",
+      "name": "Orquestrador n8n",
+      "description": "Automação de fluxos operacionais, integrações entre sistemas e rotinas agendadas.",
+      "category": "Operações",
+      "url": "https://automacao.exemplo.com.br",
+      "status": "Ativo",
+      "ownerGroupId": "grp-operacoes"
+    },
+    {
+      "id": "sys-alertas",
+      "name": "Alertas Operacionais",
+      "description": "Serviço central de notificações proativas para equipes de plantão e gestão.",
+      "category": "Operações",
+      "url": "https://alertas.exemplo.com.br",
+      "status": "Ativo",
+      "ownerGroupId": "grp-operacoes"
+    },
+    {
+      "id": "sys-lgpd",
+      "name": "Portal LGPD",
+      "description": "Gestão de consentimentos, anonimização de dados de teste e trilha de auditoria.",
+      "category": "Corporativo",
+      "url": "https://lgpd.exemplo.com.br",
+      "status": "Homologação",
+      "ownerGroupId": "grp-seguranca"
+    },
+    {
+      "id": "sys-identidade",
+      "name": "Cofre de Identidade",
+      "description": "Provedor central de SSO e controle de acesso baseado em papéis (RBAC).",
+      "category": "Plataforma & API",
+      "url": "https://sso.exemplo.com.br",
+      "status": "Em evolução",
+      "ownerGroupId": "grp-seguranca"
+    }
+  ],
+  "members": [
+    {
+      "id": "m-mariana",
+      "name": "Mariana Albuquerque",
+      "role": "PO · Product Manager",
+      "department": "Produto & Gestão",
+      "seniority": "Sênior",
+      "shift": "Manhã",
+      "initials": "MA",
+      "avatarBg": "bg-[#FF5A00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Fortaleza · Sede Aldeota",
+      "email": "mariana.albuquerque@exemplo.com.br",
+      "admission": "12/03/2022",
+      "tenure": "4 anos",
+      "matricula": "204.812",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFC — Administração & Negócios Digitais",
+      "courses": [
+        "Product Discovery Contínuo",
+        "Gestão por OKRs"
+      ],
+      "skills": [
+        "Estratégia de Produto",
+        "Discovery",
+        "OKRs",
+        "Métricas de Funil"
+      ],
+      "recognitions": [
+        "Liderança de Produto 2026",
+        "Entrega de Valor"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-1",
+          "date": "18 Dez, 2026",
+          "text": "Roadmap do primeiro trimestre validado com os líderes de Canais Digitais."
+        },
+        {
+          "id": "pt-2",
+          "date": "10 Dez, 2026",
+          "text": "Redução de 18% no tempo médio de solicitação de 2ª via no aplicativo."
+        }
+      ]
+    },
+    {
+      "id": "m-rafael",
+      "name": "Rafael Mendes",
+      "role": "Tech Lead Back-end",
+      "department": "Desenvolvimento",
+      "seniority": "Especialista",
+      "shift": "Tarde",
+      "initials": "RM",
+      "avatarBg": "bg-[#0B1E3F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Pereiro · Matriz",
+      "email": "rafael.mendes@exemplo.com.br",
+      "admission": "05/02/2021",
+      "tenure": "5 anos",
+      "matricula": "192.405",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFRN — Engenharia de Software",
+      "courses": [
+        "Arquitetura de Microsserviços",
+        "Pagamentos Instantâneos"
+      ],
+      "skills": [
+        "Go",
+        "Node.js",
+        "PostgreSQL",
+        "Pix Automático"
+      ],
+      "recognitions": [
+        "Referência Técnica 2026",
+        "Estabilidade de Checkout"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-3",
+          "date": "19 Dez, 2026",
+          "text": "Concluída a homologação inicial de conciliação em tempo real do Pix Automático."
+        }
+      ]
+    },
+    {
+      "id": "m-fernanda",
+      "name": "Fernanda Costa",
+      "role": "Design · Product Designer",
+      "department": "Design",
+      "seniority": "Sênior",
+      "shift": "Manhã",
+      "initials": "FC",
+      "avatarBg": "bg-[#1D549B]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Fortaleza · Sede Aldeota",
+      "email": "fernanda.costa@exemplo.com.br",
+      "admission": "19/08/2023",
+      "tenure": "3 anos",
+      "matricula": "231.092",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UNIFOR — Design Digital",
+      "courses": [
+        "Design Systems Escaláveis",
+        "Acessibilidade WCAG"
+      ],
+      "skills": [
+        "Figma",
+        "UI/UX",
+        "Design System",
+        "Prototipação"
+      ],
+      "recognitions": [
+        "Destaque Experiência 2026"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-4",
+          "date": "17 Dez, 2026",
+          "text": "Componentes de fluxo de assinatura digital B2B publicados na biblioteca."
+        }
+      ]
+    },
+    {
+      "id": "m-lucas",
+      "name": "Lucas Ferreira",
+      "role": "Dev Front-end",
+      "department": "Desenvolvimento",
+      "seniority": "Pleno",
+      "shift": "Tarde",
+      "initials": "LF",
+      "avatarBg": "bg-[#E64D00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Juazeiro do Norte",
+      "email": "lucas.ferreira@exemplo.com.br",
+      "admission": "10/01/2023",
+      "tenure": "3 anos",
+      "matricula": "221.874",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "IFCE — Análise e Desenvolvimento de Sistemas",
+      "courses": [
+        "React & TypeScript Avançado",
+        "Performance Web"
+      ],
+      "skills": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Testes E2E"
+      ],
+      "recognitions": [
+        "Qualidade de Interface"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-5",
+          "date": "20 Dez, 2026",
+          "text": "Publicada nova versão do portal de acompanhamento de pedidos com carregamento 35% mais rápido."
+        }
+      ]
+    },
+    {
+      "id": "m-bruno",
+      "name": "Bruno Carvalho",
+      "role": "Infra / SRE",
+      "department": "Infraestrutura",
+      "seniority": "Especialista",
+      "shift": "Noite",
+      "initials": "BC",
+      "avatarBg": "bg-[#132F63]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Natal · Escritório",
+      "email": "bruno.carvalho@exemplo.com.br",
+      "admission": "02/04/2020",
+      "tenure": "6 anos",
+      "matricula": "158.301",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFRN — Ciência da Computação",
+      "courses": [
+        "Kubernetes em Produção",
+        "Observabilidade Moderna"
+      ],
+      "skills": [
+        "Kubernetes",
+        "Terraform",
+        "AWS",
+        "Grafana"
+      ],
+      "recognitions": [
+        "Alta Disponibilidade 2026",
+        "Mentor de Plataforma"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-6",
+          "date": "16 Dez, 2026",
+          "text": "Cluster de homologação atualizado com novos alertas automáticos de latência."
+        }
+      ]
+    },
+    {
+      "id": "m-larissa",
+      "name": "Larissa Lima",
+      "role": "Dados · Engenheira de Dados",
+      "department": "Dados & Analytics",
+      "seniority": "Pleno",
+      "shift": "Manhã",
+      "initials": "LL",
+      "avatarBg": "bg-[#FF7A2F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Fortaleza · Sede Aldeota",
+      "email": "larissa.lima@exemplo.com.br",
+      "admission": "14/01/2024",
+      "tenure": "2 anos",
+      "matricula": "301.419",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFC — Estatística e Ciência de Dados",
+      "courses": [
+        "Modelagem Lakehouse",
+        "dbt Core na Prática"
+      ],
+      "skills": [
+        "SQL",
+        "Python",
+        "dbt",
+        "Power BI"
+      ],
+      "recognitions": [
+        "Governança de Dados"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-7",
+          "date": "18 Dez, 2026",
+          "text": "Painel executivo de faturamento migrado para a camada consolidada do Lakehouse."
+        }
+      ]
+    },
+    {
+      "id": "m-camila",
+      "name": "Camila Oliveira",
+      "role": "PO · Product Manager B2B",
+      "department": "Produto & Gestão",
+      "seniority": "Sênior",
+      "shift": "Tarde",
+      "initials": "CO",
+      "avatarBg": "bg-[#2563A8]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Recife · Hub",
+      "email": "camila.oliveira@exemplo.com.br",
+      "admission": "03/05/2022",
+      "tenure": "4 anos",
+      "matricula": "219.015",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFPE — Engenharia de Produção",
+      "courses": [
+        "Estratégia B2B SaaS",
+        "Negociação Corporativa"
+      ],
+      "skills": [
+        "Roadmap B2B",
+        "CRM",
+        "Contratos",
+        "Análise de Churn"
+      ],
+      "recognitions": [
+        "Crescimento Corporativo 2026"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-8",
+          "date": "15 Dez, 2026",
+          "text": "Feedback positivo dos primeiros 12 clientes pilotos do novo Portal de Propostas."
+        }
+      ]
+    },
+    {
+      "id": "m-diego",
+      "name": "Diego Martins",
+      "role": "Dev Full-stack",
+      "department": "Desenvolvimento",
+      "seniority": "Sênior",
+      "shift": "Noite",
+      "initials": "DM",
+      "avatarBg": "bg-[#1D549B]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Mossoró",
+      "email": "diego.martins@exemplo.com.br",
+      "admission": "22/11/2021",
+      "tenure": "5 anos",
+      "matricula": "208.773",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFERSA — Ciência da Computação",
+      "courses": [
+        "Integrações ERP Seguras",
+        "TypeScript Full-stack"
+      ],
+      "skills": [
+        "Node.js",
+        "React",
+        "APIs REST",
+        "SQL"
+      ],
+      "recognitions": [
+        "Parceiro Técnico B2B"
+      ],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-9",
+          "date": "19 Dez, 2026",
+          "text": "Integração bidirecional de minutas contratuais concluída em homologação."
+        }
+      ]
+    },
+    {
+      "id": "m-gabriel",
+      "name": "Gabriel Souza",
+      "role": "Dados · Automação",
+      "department": "Dados & Analytics",
+      "seniority": "Especialista",
+      "shift": "Tarde",
+      "initials": "GS",
+      "avatarBg": "bg-[#0B1E3F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Juazeiro do Norte",
+      "email": "gabriel.souza@exemplo.com.br",
+      "admission": "08/04/2023",
+      "tenure": "3 anos",
+      "matricula": "241.902",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "IFCE — Ciência de Dados",
+      "courses": [
+        "Automação de Fluxos",
+        "Python para Operações"
+      ],
+      "skills": [
+        "Python",
+        "n8n",
+        "APIs",
+        "Looker"
+      ],
+      "recognitions": [
+        "Eficiência Operacional 2026"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-10",
+          "date": "21 Dez, 2026",
+          "text": "Alertas de SLA integrados aos canais de operação com redução de triagem manual."
+        }
+      ]
+    },
+    {
+      "id": "m-patricia",
+      "name": "Patrícia Gomes",
+      "role": "QA · Analista de Qualidade",
+      "department": "Desenvolvimento",
+      "seniority": "Sênior",
+      "shift": "Manhã",
+      "initials": "PG",
+      "avatarBg": "bg-[#FF5A00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Fortaleza · Sede Aldeota",
+      "email": "patricia.gomes@exemplo.com.br",
+      "admission": "17/09/2022",
+      "tenure": "4 anos",
+      "matricula": "224.560",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UECE — Sistemas de Informação",
+      "courses": [
+        "Automação com Playwright",
+        "Testes de Contrato"
+      ],
+      "skills": [
+        "Playwright",
+        "Cypress",
+        "QA Ágil",
+        "Postman"
+      ],
+      "recognitions": [
+        "Guardiã da Qualidade"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-11",
+          "date": "20 Dez, 2026",
+          "text": "Cobertura de regressão automatizada do checkout subiu para 92%."
+        }
+      ]
+    },
+    {
+      "id": "m-thiago",
+      "name": "Thiago Nogueira",
+      "role": "Dev Mobile",
+      "department": "Desenvolvimento",
+      "seniority": "Pleno",
+      "shift": "Noite",
+      "initials": "TN",
+      "avatarBg": "bg-[#E64D00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Pereiro · Matriz",
+      "email": "thiago.nogueira@exemplo.com.br",
+      "admission": "15/06/2023",
+      "tenure": "3 anos",
+      "matricula": "238.110",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFC — Engenharia de Computação",
+      "courses": [
+        "React Native Performance",
+        "Arquitetura Mobile"
+      ],
+      "skills": [
+        "React Native",
+        "iOS",
+        "Android",
+        "TypeScript"
+      ],
+      "recognitions": [
+        "Performance App 2026"
+      ],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-12",
+          "date": "18 Dez, 2026",
+          "text": "Novo módulo de diagnóstico de rede aprovado nos testes de campo."
+        }
+      ]
+    },
+    {
+      "id": "m-amanda",
+      "name": "Amanda Ribeiro",
+      "role": "Design · Product Designer",
+      "department": "Design",
+      "seniority": "Júnior",
+      "shift": "Tarde",
+      "initials": "AR",
+      "avatarBg": "bg-[#2563A8]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Mossoró",
+      "email": "amanda.ribeiro@exemplo.com.br",
+      "admission": "11/02/2025",
+      "tenure": "1 ano",
+      "matricula": "312.640",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UERN — Design Gráfico",
+      "courses": [
+        "UX Research Aplicado",
+        "Microinterações"
+      ],
+      "skills": [
+        "Figma",
+        "UX Research",
+        "Design de Serviços"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-13",
+          "date": "19 Dez, 2026",
+          "text": "Entrevistas de usabilidade concluídas para o novo fluxo de fatura simplificada."
+        }
+      ]
+    },
+    {
+      "id": "m-sofia",
+      "name": "Sofia Nascimento",
+      "role": "PO",
+      "department": "Produto & Gestão",
+      "seniority": "Sênior",
+      "shift": "Manhã",
+      "initials": "SN",
+      "avatarBg": "bg-[#FF5A00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Fortaleza · Sede Aldeota",
+      "email": "sofia.nascimento@exemplo.com.br",
+      "admission": "01/01/2021",
+      "tenure": "5 anos",
+      "matricula": "410000",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFC — Administração Digital",
+      "courses": [
+        "Trilha Produto & Gestão",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Discovery",
+        "Backlog",
+        "OKRs",
+        "Scrum"
+      ],
+      "recognitions": [
+        "Destaque Sprint 2026"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-extra-1",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Produto & Gestão com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-heitor",
+      "name": "Heitor Andrade",
+      "role": "Dev Back-end",
+      "department": "Desenvolvimento",
+      "seniority": "Pleno",
+      "shift": "Tarde",
+      "initials": "HA",
+      "avatarBg": "bg-[#0B1E3F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Pereiro · Matriz",
+      "email": "heitor.andrade@exemplo.com.br",
+      "admission": "02/02/2022",
+      "tenure": "4 anos",
+      "matricula": "410137",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "IFCE — Sistemas de Informação",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Go",
+        "PostgreSQL",
+        "APIs REST",
+        "Docker"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-2",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-clara",
+      "name": "Clara Monteiro",
+      "role": "Design",
+      "department": "Design",
+      "seniority": "Sênior",
+      "shift": "Manhã",
+      "initials": "CM",
+      "avatarBg": "bg-[#1D549B]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Natal · Escritório",
+      "email": "clara.monteiro@exemplo.com.br",
+      "admission": "03/03/2023",
+      "tenure": "3 anos",
+      "matricula": "410274",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFRN — Design",
+      "courses": [
+        "Trilha Design",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Figma",
+        "Design System",
+        "Acessibilidade",
+        "UI/UX"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-3",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Design com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-arthur",
+      "name": "Arthur Barbosa",
+      "role": "QA",
+      "department": "Desenvolvimento",
+      "seniority": "Pleno",
+      "shift": "Noite",
+      "initials": "AB",
+      "avatarBg": "bg-[#E64D00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Juazeiro do Norte",
+      "email": "arthur.barbosa@exemplo.com.br",
+      "admission": "04/04/2024",
+      "tenure": "2 anos",
+      "matricula": "410411",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "IFCE — ADS",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Playwright",
+        "Cypress",
+        "Postman",
+        "QA Ágil"
+      ],
+      "recognitions": [],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-extra-4",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-valentina",
+      "name": "Valentina Freitas",
+      "role": "Dados",
+      "department": "Dados & Analytics",
+      "seniority": "Sênior",
+      "shift": "Manhã",
+      "initials": "VF",
+      "avatarBg": "bg-[#132F63]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Recife · Hub",
+      "email": "valentina.freitas@exemplo.com.br",
+      "admission": "05/05/2025",
+      "tenure": "1 ano",
+      "matricula": "410548",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFPE — Estatística",
+      "courses": [
+        "Trilha Dados & Analytics",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Python",
+        "SQL",
+        "dbt",
+        "Power BI"
+      ],
+      "recognitions": [
+        "Destaque Sprint 2026"
+      ],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-5",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Dados & Analytics com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-davi",
+      "name": "Davi Cavalcanti",
+      "role": "Infra / SRE",
+      "department": "Infraestrutura",
+      "seniority": "Especialista",
+      "shift": "Noite",
+      "initials": "DC",
+      "avatarBg": "bg-[#2563A8]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Fortaleza · Sede Aldeota",
+      "email": "davi.cavalcanti@exemplo.com.br",
+      "admission": "06/06/2021",
+      "tenure": "5 anos",
+      "matricula": "410685",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFC — Engenharia de Computação",
+      "courses": [
+        "Trilha Infraestrutura",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Kubernetes",
+        "Terraform",
+        "AWS",
+        "Grafana"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-6",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Infraestrutura com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-alice",
+      "name": "Alice Rezende",
+      "role": "Dev Front-end",
+      "department": "Desenvolvimento",
+      "seniority": "Júnior",
+      "shift": "Manhã",
+      "initials": "AR",
+      "avatarBg": "bg-[#FF7A2F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Mossoró",
+      "email": "alice.rezende@exemplo.com.br",
+      "admission": "07/07/2022",
+      "tenure": "4 anos",
+      "matricula": "410822",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFERSA — Ciência da Computação",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Git"
+      ],
+      "recognitions": [],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-extra-7",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-bernardo",
+      "name": "Bernardo Teixeira",
+      "role": "Dev Full-stack",
+      "department": "Desenvolvimento",
+      "seniority": "Sênior",
+      "shift": "Tarde",
+      "initials": "BT",
+      "avatarBg": "bg-[#0B1E3F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Campina Grande",
+      "email": "bernardo.teixeira@exemplo.com.br",
+      "admission": "08/08/2023",
+      "tenure": "3 anos",
+      "matricula": "410959",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFCG — Ciência da Computação",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Node.js",
+        "React",
+        "TypeScript",
+        "PostgreSQL"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-8",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-laura",
+      "name": "Laura Siqueira",
+      "role": "PO",
+      "department": "Produto & Gestão",
+      "seniority": "Pleno",
+      "shift": "Tarde",
+      "initials": "LS",
+      "avatarBg": "bg-[#1D549B]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "João Pessoa",
+      "email": "laura.siqueira@exemplo.com.br",
+      "admission": "09/09/2024",
+      "tenure": "2 anos",
+      "matricula": "411096",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFPB — Engenharia de Produção",
+      "courses": [
+        "Trilha Produto & Gestão",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Métricas",
+        "Roadmap",
+        "Discovery",
+        "SQL"
+      ],
+      "recognitions": [
+        "Destaque Sprint 2026"
+      ],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-9",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Produto & Gestão com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-miguel",
+      "name": "Miguel Peixoto",
+      "role": "Dev Mobile",
+      "department": "Desenvolvimento",
+      "seniority": "Pleno",
+      "shift": "Manhã",
+      "initials": "MP",
+      "avatarBg": "bg-[#E64D00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Maceió · Hub",
+      "email": "miguel.peixoto@exemplo.com.br",
+      "admission": "10/10/2025",
+      "tenure": "1 ano",
+      "matricula": "411233",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFAL — Sistemas de Informação",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "React Native",
+        "TypeScript",
+        "iOS",
+        "Android"
+      ],
+      "recognitions": [],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-extra-10",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-helena",
+      "name": "Helena Farias",
+      "role": "Segurança AppSec",
+      "department": "Infraestrutura",
+      "seniority": "Especialista",
+      "shift": "Tarde",
+      "initials": "HF",
+      "avatarBg": "bg-[#0B1E3F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Fortaleza · Sede Aldeota",
+      "email": "helena.farias@exemplo.com.br",
+      "admission": "11/11/2021",
+      "tenure": "5 anos",
+      "matricula": "411370",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFC — Segurança da Informação",
+      "courses": [
+        "Trilha Infraestrutura",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "LGPD",
+        "OWASP",
+        "IAM",
+        "Auditoria"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-11",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Infraestrutura com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-samuel",
+      "name": "Samuel Macedo",
+      "role": "QA",
+      "department": "Desenvolvimento",
+      "seniority": "Júnior",
+      "shift": "Manhã",
+      "initials": "SM",
+      "avatarBg": "bg-[#2563A8]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Pereiro · Matriz",
+      "email": "samuel.macedo@exemplo.com.br",
+      "admission": "12/12/2022",
+      "tenure": "4 anos",
+      "matricula": "411507",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "IFCE — ADS",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Testes Manuais",
+        "Cypress",
+        "Jira",
+        "Postman"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-12",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-beatriz",
+      "name": "Beatriz Duarte",
+      "role": "Dados",
+      "department": "Dados & Analytics",
+      "seniority": "Pleno",
+      "shift": "Tarde",
+      "initials": "BD",
+      "avatarBg": "bg-[#FF5A00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Natal · Escritório",
+      "email": "beatriz.duarte@exemplo.com.br",
+      "admission": "13/01/2023",
+      "tenure": "3 anos",
+      "matricula": "411644",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFRN — Ciência de Dados",
+      "courses": [
+        "Trilha Dados & Analytics",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "SQL",
+        "Looker",
+        "Python",
+        "Modelagem"
+      ],
+      "recognitions": [
+        "Destaque Sprint 2026"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-extra-13",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Dados & Analytics com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-gustavo",
+      "name": "Gustavo Sales",
+      "role": "Dev Back-end",
+      "department": "Desenvolvimento",
+      "seniority": "Sênior",
+      "shift": "Noite",
+      "initials": "GS",
+      "avatarBg": "bg-[#132F63]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Recife · Hub",
+      "email": "gustavo.sales@exemplo.com.br",
+      "admission": "14/02/2024",
+      "tenure": "2 anos",
+      "matricula": "411781",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFPE — Ciência da Computação",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Kafka",
+        "PostgreSQL"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-14",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-isabela",
+      "name": "Isabela Correia",
+      "role": "Design",
+      "department": "Design",
+      "seniority": "Pleno",
+      "shift": "Tarde",
+      "initials": "IC",
+      "avatarBg": "bg-[#FF7A2F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Remoto / Home Office",
+      "email": "isabela.correia@exemplo.com.br",
+      "admission": "15/03/2025",
+      "tenure": "1 ano",
+      "matricula": "411918",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UNIFOR — Design Digital",
+      "courses": [
+        "Trilha Design",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "UX Research",
+        "Figma",
+        "Prototipação",
+        "UI/UX"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-15",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Design com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-matheus",
+      "name": "Matheus Tavares",
+      "role": "Infra / SRE",
+      "department": "Infraestrutura",
+      "seniority": "Pleno",
+      "shift": "Noite",
+      "initials": "MT",
+      "avatarBg": "bg-[#1D549B]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Mossoró",
+      "email": "matheus.tavares@exemplo.com.br",
+      "admission": "16/04/2021",
+      "tenure": "5 anos",
+      "matricula": "412055",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFERSA — Engenharia de Software",
+      "courses": [
+        "Trilha Infraestrutura",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Linux",
+        "CI/CD",
+        "Docker",
+        "Prometheus"
+      ],
+      "recognitions": [],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-extra-16",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Infraestrutura com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-julia",
+      "name": "Júlia Sampaio",
+      "role": "Dev Front-end",
+      "department": "Desenvolvimento",
+      "seniority": "Pleno",
+      "shift": "Manhã",
+      "initials": "JS",
+      "avatarBg": "bg-[#E64D00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Fortaleza · Sede Aldeota",
+      "email": "julia.sampaio@exemplo.com.br",
+      "admission": "17/05/2022",
+      "tenure": "4 anos",
+      "matricula": "412192",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UECE — Ciência da Computação",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "React",
+        "Next.js",
+        "Tailwind CSS",
+        "Acessibilidade"
+      ],
+      "recognitions": [
+        "Destaque Sprint 2026"
+      ],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-17",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-henrique",
+      "name": "Henrique Pacheco",
+      "role": "Tech Lead",
+      "department": "Desenvolvimento",
+      "seniority": "Especialista",
+      "shift": "Tarde",
+      "initials": "HP",
+      "avatarBg": "bg-[#0B1E3F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Juazeiro do Norte",
+      "email": "henrique.pacheco@exemplo.com.br",
+      "admission": "18/06/2023",
+      "tenure": "3 anos",
+      "matricula": "412329",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFC — Engenharia de Software",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Arquitetura",
+        "Node.js",
+        "Go",
+        "Mentoria"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-18",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-manuela",
+      "name": "Manuela Vasconcelos",
+      "role": "QA",
+      "department": "Desenvolvimento",
+      "seniority": "Sênior",
+      "shift": "Tarde",
+      "initials": "MV",
+      "avatarBg": "bg-[#2563A8]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Campina Grande",
+      "email": "manuela.vasconcelos@exemplo.com.br",
+      "admission": "19/07/2024",
+      "tenure": "2 anos",
+      "matricula": "412466",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFCG — Engenharia de Software",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Playwright",
+        "Performance",
+        "K6",
+        "QA Ágil"
+      ],
+      "recognitions": [],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-extra-19",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-pedro",
+      "name": "Pedro Viana",
+      "role": "Dados",
+      "department": "Dados & Analytics",
+      "seniority": "Júnior",
+      "shift": "Manhã",
+      "initials": "PV",
+      "avatarBg": "bg-[#FF5A00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "João Pessoa",
+      "email": "pedro.viana@exemplo.com.br",
+      "admission": "20/08/2025",
+      "tenure": "1 ano",
+      "matricula": "412603",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFPB — Estatística",
+      "courses": [
+        "Trilha Dados & Analytics",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "SQL",
+        "Power BI",
+        "Excel",
+        "Python"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-20",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Dados & Analytics com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-lorena",
+      "name": "Lorena Barreto",
+      "role": "PO",
+      "department": "Produto & Gestão",
+      "seniority": "Sênior",
+      "shift": "Manhã",
+      "initials": "LB",
+      "avatarBg": "bg-[#132F63]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Fortaleza · Sede Aldeota",
+      "email": "lorena.barreto@exemplo.com.br",
+      "admission": "21/09/2021",
+      "tenure": "5 anos",
+      "matricula": "412740",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFC — Administração",
+      "courses": [
+        "Trilha Produto & Gestão",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "B2B",
+        "OKRs",
+        "Contratos",
+        "Analytics"
+      ],
+      "recognitions": [
+        "Destaque Sprint 2026"
+      ],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-21",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Produto & Gestão com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-caio",
+      "name": "Caio Miranda",
+      "role": "Dev Back-end",
+      "department": "Desenvolvimento",
+      "seniority": "Pleno",
+      "shift": "Noite",
+      "initials": "CM",
+      "avatarBg": "bg-[#1D549B]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Maceió · Hub",
+      "email": "caio.miranda@exemplo.com.br",
+      "admission": "22/10/2022",
+      "tenure": "4 anos",
+      "matricula": "412877",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFAL — Ciência da Computação",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Node.js",
+        "TypeScript",
+        "Redis",
+        "PostgreSQL"
+      ],
+      "recognitions": [],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-extra-22",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-nicole",
+      "name": "Nicole Azevedo",
+      "role": "Design",
+      "department": "Design",
+      "seniority": "Júnior",
+      "shift": "Manhã",
+      "initials": "NA",
+      "avatarBg": "bg-[#FF7A2F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Remoto / Home Office",
+      "email": "nicole.azevedo@exemplo.com.br",
+      "admission": "23/11/2023",
+      "tenure": "3 anos",
+      "matricula": "413014",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFRN — Design Gráfico",
+      "courses": [
+        "Trilha Design",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Figma",
+        "UI/UX",
+        "Design System",
+        "Copy UX"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-23",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Design com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-daniel",
+      "name": "Daniel Borges",
+      "role": "Dev Full-stack",
+      "department": "Desenvolvimento",
+      "seniority": "Pleno",
+      "shift": "Tarde",
+      "initials": "DB",
+      "avatarBg": "bg-[#E64D00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Pereiro · Matriz",
+      "email": "daniel.borges@exemplo.com.br",
+      "admission": "24/12/2024",
+      "tenure": "2 anos",
+      "matricula": "413151",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "IFCE — ADS",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "React",
+        "Node.js",
+        "SQL",
+        "Testes E2E"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-24",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Desenvolvimento com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-yasmin",
+      "name": "Yasmin Queiroz",
+      "role": "Dados",
+      "department": "Dados & Analytics",
+      "seniority": "Sênior",
+      "shift": "Tarde",
+      "initials": "YQ",
+      "avatarBg": "bg-[#0B1E3F]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Recife · Hub",
+      "email": "yasmin.queiroz@exemplo.com.br",
+      "admission": "25/01/2025",
+      "tenure": "1 ano",
+      "matricula": "413288",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFPE — Ciência de Dados",
+      "courses": [
+        "Trilha Dados & Analytics",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Spark",
+        "Python",
+        "dbt",
+        "Governança"
+      ],
+      "recognitions": [
+        "Destaque Sprint 2026"
+      ],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-extra-25",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Dados & Analytics com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-felipe",
+      "name": "Felipe Aguiar",
+      "role": "Infra / SRE",
+      "department": "Infraestrutura",
+      "seniority": "Sênior",
+      "shift": "Noite",
+      "initials": "FA",
+      "avatarBg": "bg-[#2563A8]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Natal · Escritório",
+      "email": "felipe.aguiar@exemplo.com.br",
+      "admission": "01/02/2021",
+      "tenure": "5 anos",
+      "matricula": "413425",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFRN — Engenharia de Computação",
+      "courses": [
+        "Trilha Infraestrutura",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "AWS",
+        "Terraform",
+        "Segurança",
+        "Kubernetes"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-26",
+          "date": "20 Dez, 2026",
+          "text": "Atuando em entregas contínuas de Infraestrutura com foco em qualidade."
+        }
+      ]
+    },
+    {
+      "id": "m-emilly",
+      "name": "Emilly Soares",
+      "role": "Dev Front-end",
+      "department": "Desenvolvimento",
+      "seniority": "Júnior",
+      "shift": "Manhã",
+      "initials": "ES",
+      "avatarBg": "bg-[#FF5A00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Fortaleza · Sede Aldeota",
+      "email": "emilly.soares@exemplo.com.br",
+      "admission": "02/03/2022",
+      "tenure": "4 anos",
+      "matricula": "413562",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "IFCE — ADS",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "React",
+        "TypeScript",
+        "CSS",
+        "Acessibilidade"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-27",
+          "date": "20 Dez, 2026",
+          "text": "Disponível no banco de talentos aguardando alocação em nova squad."
+        }
+      ]
+    },
+    {
+      "id": "m-vitor",
+      "name": "Vítor Cunha",
+      "role": "QA",
+      "department": "Desenvolvimento",
+      "seniority": "Pleno",
+      "shift": "Tarde",
+      "initials": "VC",
+      "avatarBg": "bg-[#1D549B]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Mossoró",
+      "email": "vitor.cunha@exemplo.com.br",
+      "admission": "03/04/2023",
+      "tenure": "3 anos",
+      "matricula": "413699",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFERSA — Sistemas",
+      "courses": [
+        "Trilha Desenvolvimento",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Playwright",
+        "Postman",
+        "SQL",
+        "Automação"
+      ],
+      "recognitions": [],
+      "highlightProfile": true,
+      "posts": [
+        {
+          "id": "pt-extra-28",
+          "date": "20 Dez, 2026",
+          "text": "Disponível no banco de talentos aguardando alocação em nova squad."
+        }
+      ]
+    },
+    {
+      "id": "m-bianca",
+      "name": "Bianca Nery",
+      "role": "Design",
+      "department": "Design",
+      "seniority": "Júnior",
+      "shift": "Manhã",
+      "initials": "BN",
+      "avatarBg": "bg-[#132F63]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Remoto / Home Office",
+      "email": "bianca.nery@exemplo.com.br",
+      "admission": "04/05/2024",
+      "tenure": "2 anos",
+      "matricula": "413836",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UECE — Design",
+      "courses": [
+        "Trilha Design",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Figma",
+        "UI/UX",
+        "Pesquisa",
+        "Prototipação"
+      ],
+      "recognitions": [
+        "Destaque Sprint 2026"
+      ],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-29",
+          "date": "20 Dez, 2026",
+          "text": "Disponível no banco de talentos aguardando alocação em nova squad."
+        }
+      ]
+    },
+    {
+      "id": "m-igor",
+      "name": "Igor Matos",
+      "role": "Dados",
+      "department": "Dados & Analytics",
+      "seniority": "Pleno",
+      "shift": "Tarde",
+      "initials": "IM",
+      "avatarBg": "bg-[#E64D00]",
+      "company": "Brisafólio Lab (Demo)",
+      "unit": "Campina Grande",
+      "email": "igor.matos@exemplo.com.br",
+      "admission": "05/06/2025",
+      "tenure": "1 ano",
+      "matricula": "413973",
+      "github": "https://github.com/brisafolio-demo",
+      "jira": "https://atlassian.net/jira",
+      "education": "UFCG — Ciência de Dados",
+      "courses": [
+        "Trilha Dados & Analytics",
+        "Cultura de Qualidade & Entrega"
+      ],
+      "skills": [
+        "Python",
+        "SQL",
+        "Power BI",
+        "ETL"
+      ],
+      "recognitions": [],
+      "highlightProfile": false,
+      "posts": [
+        {
+          "id": "pt-extra-30",
+          "date": "20 Dez, 2026",
+          "text": "Disponível no banco de talentos aguardando alocação em nova squad."
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "prj-canino",
+      "title": "Projeto Canino",
+      "description": "Aplicativo de acompanhamento, identificação digital e benefícios para colaboradores com pets cadastrados.",
+      "logo": "/src/assets/images/logo_canino_1797964781732.jpg",
+      "groupId": "grp-canais",
+      "status": "Em andamento",
+      "priority": "Média",
+      "progress": 68,
+      "startDate": "2026-11-10",
+      "dueDate": "2027-01-12",
+      "systems": [
+        "App Canino",
+        "Portal RH",
+        "API de Benefícios"
+      ],
+      "tags": [
+        "Canino",
+        "Mobile",
+        "Experiência"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-amanda",
+          "pct": 25
+        },
+        {
+          "memberId": "m-lucas",
+          "pct": 20
+        }
+      ]
+    },
+    {
+      "id": "prj-pix",
+      "title": "Pix Automático Recorrente",
+      "description": "Habilitação de débito recorrente via Pix com conciliação instantânea e painel de monitoramento.",
+      "logo": "/src/assets/images/logo_pix_recorrente_1797964781948.jpg",
+      "groupId": "grp-comercial",
+      "status": "Em andamento",
+      "priority": "Alta",
+      "progress": 72,
+      "startDate": "2026-10-01",
+      "dueDate": "2027-02-28",
+      "systems": [
+        "Gateway Pix",
+        "ERP Financeiro",
+        "Checkout Web"
+      ],
+      "tags": [
+        "Pagamentos",
+        "Recorrência",
+        "API"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-rafael",
+          "pct": 60
+        },
+        {
+          "memberId": "m-lucas",
+          "pct": 50
+        },
+        {
+          "memberId": "m-patricia",
+          "pct": 40
+        }
+      ]
+    },
+    {
+      "id": "prj-antifraude",
+      "title": "Motor Antifraude v2",
+      "description": "Atualização das regras de validação no checkout de cartão para reduzir chargebacks e falsos positivos.",
+      "logo": "/src/assets/images/logo_antifraude_1797964781510.jpg",
+      "groupId": "grp-comercial",
+      "status": "Em revisão",
+      "priority": "Alta",
+      "progress": 86,
+      "startDate": "2026-09-15",
+      "dueDate": "2027-01-30",
+      "systems": [
+        "Motor de Risco",
+        "Checkout Web",
+        "API de Cartões"
+      ],
+      "tags": [
+        "Segurança",
+        "Checkout"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-rafael",
+          "pct": 40
+        },
+        {
+          "memberId": "m-bruno",
+          "pct": 25
+        },
+        {
+          "memberId": "m-patricia",
+          "pct": 30
+        }
+      ]
+    },
+    {
+      "id": "prj-app-diag",
+      "title": "Central de Diagnóstico no App",
+      "description": "Autoatendimento guiado para teste de velocidade, reinício remoto e abertura inteligente de chamados.",
+      "logo": "/src/assets/images/logo_diagnostico_app_1797964782403.jpg",
+      "groupId": "grp-canais",
+      "status": "Em andamento",
+      "priority": "Alta",
+      "progress": 64,
+      "startDate": "2026-10-10",
+      "dueDate": "2027-03-15",
+      "systems": [
+        "App Cliente",
+        "Hub de Diagnóstico",
+        "Portal de Chamados"
+      ],
+      "tags": [
+        "Mobile",
+        "Autoatendimento"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-mariana",
+          "pct": 60
+        },
+        {
+          "memberId": "m-thiago",
+          "pct": 80
+        },
+        {
+          "memberId": "m-fernanda",
+          "pct": 50
+        }
+      ]
+    },
+    {
+      "id": "prj-lakehouse",
+      "title": "Lakehouse Financeiro Corporativo",
+      "description": "Consolidação das bases de faturamento, inadimplência e atendimento em camada analítica única.",
+      "logo": "/src/assets/images/logo_lakehouse_dados_1797964780705.jpg",
+      "groupId": "grp-plataforma",
+      "status": "Em andamento",
+      "priority": "Alta",
+      "progress": 78,
+      "startDate": "2026-08-20",
+      "dueDate": "2027-02-15",
+      "systems": [
+        "Lakehouse Corporativo",
+        "Power BI",
+        "Pipeline dbt"
+      ],
+      "tags": [
+        "Dados",
+        "Governança",
+        "BI"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-bruno",
+          "pct": 55
+        },
+        {
+          "memberId": "m-larissa",
+          "pct": 70
+        },
+        {
+          "memberId": "m-gabriel",
+          "pct": 35
+        }
+      ]
+    },
+    {
+      "id": "prj-portal-b2b",
+      "title": "Portal de Propostas B2B",
+      "description": "Emissão ágil de propostas comerciais com assinatura digital e integração nativa ao ERP.",
+      "logo": "/src/assets/images/logo_portal_b2b_1797964781838.jpg",
+      "groupId": "grp-b2b",
+      "status": "Em andamento",
+      "priority": "Média",
+      "progress": 55,
+      "startDate": "2026-11-05",
+      "dueDate": "2027-04-10",
+      "systems": [
+        "CRM B2B",
+        "Portal de Contratos",
+        "ERP Financeiro"
+      ],
+      "tags": [
+        "B2B",
+        "ERP",
+        "Assinatura Digital"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-camila",
+          "pct": 75
+        },
+        {
+          "memberId": "m-diego",
+          "pct": 70
+        },
+        {
+          "memberId": "m-fernanda",
+          "pct": 30
+        },
+        {
+          "memberId": "m-amanda",
+          "pct": 45
+        }
+      ]
+    },
+    {
+      "id": "prj-alertas-sla",
+      "title": "Automação de Alertas de SLA",
+      "description": "Notificações proativas para os turnos operacionais com priorização automática de incidentes.",
+      "logo": "svg:zap",
+      "groupId": "grp-operacoes",
+      "status": "Concluído",
+      "priority": "Baixa",
+      "progress": 100,
+      "startDate": "2026-09-01",
+      "dueDate": "2026-12-18",
+      "systems": [
+        "Monitoramento NOC",
+        "Orquestrador n8n",
+        "Alertas Operacionais"
+      ],
+      "tags": [
+        "Automação",
+        "Operações"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-gabriel",
+          "pct": 45
+        },
+        {
+          "memberId": "m-larissa",
+          "pct": 20
+        }
+      ]
+    },
+    {
+      "id": "prj-lgpd-vault",
+      "title": "Cofre de Privacidade LGPD",
+      "description": "Anonimização automática de bases de homologação e auditoria de consentimentos.",
+      "logo": "/src/assets/images/logo_antifraude_1797964781510.jpg",
+      "groupId": "grp-seguranca",
+      "status": "Em andamento",
+      "priority": "Alta",
+      "progress": 58,
+      "startDate": "2026-10-12",
+      "dueDate": "2027-02-20",
+      "systems": [
+        "Portal LGPD",
+        "Motor de Risco"
+      ],
+      "tags": [
+        "LGPD",
+        "Segurança",
+        "Compliance"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-helena",
+          "pct": 60
+        },
+        {
+          "memberId": "m-felipe",
+          "pct": 50
+        },
+        {
+          "memberId": "m-arthur",
+          "pct": 40
+        }
+      ]
+    },
+    {
+      "id": "prj-sso-corporativo",
+      "title": "SSO & Controle de Acesso RBAC",
+      "description": "Autenticação única com perfis de gestor e auditoria de sessões críticas.",
+      "logo": "/src/assets/images/logo_antifraude_1797964781510.jpg",
+      "groupId": "grp-seguranca",
+      "status": "Planejado",
+      "priority": "Média",
+      "progress": 15,
+      "startDate": "2027-01-08",
+      "dueDate": "2027-04-30",
+      "systems": [
+        "Cofre de Identidade",
+        "Portal RH"
+      ],
+      "tags": [
+        "IAM",
+        "Segurança"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-helena",
+          "pct": 40
+        },
+        {
+          "memberId": "m-davi",
+          "pct": 35
+        }
+      ]
+    },
+    {
+      "id": "prj-checkout-expresso",
+      "title": "Checkout Expresso Mobile",
+      "description": "Redução de etapas na contratação residencial com preenchimento assistido.",
+      "logo": "/src/assets/images/logo_pix_recorrente_1797964781948.jpg",
+      "groupId": "grp-comercial",
+      "status": "Em andamento",
+      "priority": "Alta",
+      "progress": 62,
+      "startDate": "2026-11-01",
+      "dueDate": "2027-02-12",
+      "systems": [
+        "Checkout Web",
+        "Gateway Pix"
+      ],
+      "tags": [
+        "Conversão",
+        "Mobile"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-sofia",
+          "pct": 55
+        },
+        {
+          "memberId": "m-alice",
+          "pct": 70
+        },
+        {
+          "memberId": "m-heitor",
+          "pct": 60
+        },
+        {
+          "memberId": "m-clara",
+          "pct": 40
+        }
+      ]
+    },
+    {
+      "id": "prj-fatura-interativa",
+      "title": "Fatura Interativa no App",
+      "description": "Detalhamento visual de consumo, histórico e segunda via em um toque.",
+      "logo": "/src/assets/images/logo_diagnostico_app_1797964782403.jpg",
+      "groupId": "grp-canais",
+      "status": "Em revisão",
+      "priority": "Alta",
+      "progress": 88,
+      "startDate": "2026-09-18",
+      "dueDate": "2027-01-19",
+      "systems": [
+        "App Cliente",
+        "ERP Financeiro"
+      ],
+      "tags": [
+        "UX",
+        "Mobile",
+        "Fatura"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-miguel",
+          "pct": 70
+        },
+        {
+          "memberId": "m-isabela",
+          "pct": 50
+        },
+        {
+          "memberId": "m-samuel",
+          "pct": 60
+        }
+      ]
+    },
+    {
+      "id": "prj-design-tokens",
+      "title": "Biblioteca de Design System v3",
+      "description": "Padronização de componentes acessíveis WCAG AA para portais e apps.",
+      "logo": "svg:compass",
+      "groupId": "grp-canais",
+      "status": "Em andamento",
+      "priority": "Média",
+      "progress": 70,
+      "startDate": "2026-10-05",
+      "dueDate": "2027-03-10",
+      "systems": [
+        "Portal de Chamados",
+        "App Cliente"
+      ],
+      "tags": [
+        "Design System",
+        "Acessibilidade"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-clara",
+          "pct": 50
+        },
+        {
+          "memberId": "m-julia",
+          "pct": 65
+        },
+        {
+          "memberId": "m-nicole",
+          "pct": 60
+        }
+      ]
+    },
+    {
+      "id": "prj-observabilidade",
+      "title": "Observabilidade Unificada SRE",
+      "description": "Painéis de latência, tracing distribuído e alertas de erro por squad.",
+      "logo": "svg:zap",
+      "groupId": "grp-plataforma",
+      "status": "Em andamento",
+      "priority": "Alta",
+      "progress": 52,
+      "startDate": "2026-10-20",
+      "dueDate": "2027-03-22",
+      "systems": [
+        "Monitoramento NOC",
+        "Lakehouse Corporativo"
+      ],
+      "tags": [
+        "SRE",
+        "Grafana",
+        "Infra"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-davi",
+          "pct": 55
+        },
+        {
+          "memberId": "m-matheus",
+          "pct": 75
+        },
+        {
+          "memberId": "m-henrique",
+          "pct": 45
+        }
+      ]
+    },
+    {
+      "id": "prj-data-quality",
+      "title": "Qualidade & Linhagem de Dados",
+      "description": "Testes automatizados no pipeline dbt para garantir integridade do Power BI.",
+      "logo": "/src/assets/images/logo_lakehouse_dados_1797964780705.jpg",
+      "groupId": "grp-plataforma",
+      "status": "Concluído",
+      "priority": "Média",
+      "progress": 100,
+      "startDate": "2026-08-01",
+      "dueDate": "2026-12-10",
+      "systems": [
+        "Pipeline dbt",
+        "Power BI"
+      ],
+      "tags": [
+        "Dados",
+        "Qualidade",
+        "dbt"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-valentina",
+          "pct": 60
+        },
+        {
+          "memberId": "m-beatriz",
+          "pct": 55
+        },
+        {
+          "memberId": "m-pedro",
+          "pct": 45
+        }
+      ]
+    },
+    {
+      "id": "prj-onboarding-b2b",
+      "title": "Onboarding Digital de Empresas",
+      "description": "Jornada self-service de validação cadastral e ativação de clientes B2B.",
+      "logo": "/src/assets/images/logo_portal_b2b_1797964781838.jpg",
+      "groupId": "grp-b2b",
+      "status": "Planejado",
+      "priority": "Alta",
+      "progress": 20,
+      "startDate": "2027-01-05",
+      "dueDate": "2027-05-15",
+      "systems": [
+        "CRM B2B",
+        "Portal de Contratos"
+      ],
+      "tags": [
+        "B2B",
+        "Onboarding"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-lorena",
+          "pct": 60
+        },
+        {
+          "memberId": "m-bernardo",
+          "pct": 65
+        },
+        {
+          "memberId": "m-manuela",
+          "pct": 45
+        }
+      ]
+    },
+    {
+      "id": "prj-automacao-tickets",
+      "title": "Triagem Inteligente de Chamados",
+      "description": "Classificação automática de incidentes operacionais com roteamento para squads.",
+      "logo": "svg:rocket",
+      "groupId": "grp-operacoes",
+      "status": "Em andamento",
+      "priority": "Média",
+      "progress": 48,
+      "startDate": "2026-11-12",
+      "dueDate": "2027-03-28",
+      "systems": [
+        "Orquestrador n8n",
+        "Alertas Operacionais",
+        "Portal de Chamados"
+      ],
+      "tags": [
+        "Automação",
+        "Operações",
+        "n8n"
+      ],
+      "allocations": [
+        {
+          "memberId": "m-laura",
+          "pct": 50
+        },
+        {
+          "memberId": "m-gustavo",
+          "pct": 55
+        },
+        {
+          "memberId": "m-caio",
+          "pct": 60
+        },
+        {
+          "memberId": "m-daniel",
+          "pct": 50
+        },
+        {
+          "memberId": "m-yasmin",
+          "pct": 45
+        }
+      ]
+    }
+  ],
+  "vacations": [
+    {
+      "id": "vac-1",
+      "memberId": "m-mariana",
+      "startDate": "2027-01-11",
+      "endDate": "2027-01-25",
+      "backupMemberId": "m-camila",
+      "status": "Confirmada",
+      "notes": "Passagem de bastão agendada com o grupo Canais Digitais."
+    },
+    {
+      "id": "vac-2",
+      "memberId": "m-lucas",
+      "startDate": "2027-01-18",
+      "endDate": "2027-02-01",
+      "backupMemberId": "m-diego",
+      "status": "Confirmada",
+      "notes": "Entregas de front-end priorizadas para a sprint anterior."
+    },
+    {
+      "id": "vac-3",
+      "memberId": "m-bruno",
+      "startDate": "2027-02-08",
+      "endDate": "2027-02-22",
+      "backupMemberId": "m-rafael",
+      "status": "Em aprovação",
+      "notes": "Acompanhamento de infraestrutura mantido com escala de plantão."
+    },
+    {
+      "id": "vac-4",
+      "memberId": "m-fernanda",
+      "startDate": "2027-02-15",
+      "endDate": "2027-03-01",
+      "backupMemberId": "m-amanda",
+      "status": "Confirmada",
+      "notes": "Biblioteca de componentes revisada antes do período."
+    },
+    {
+      "id": "vac-5",
+      "memberId": "m-patricia",
+      "startDate": "2027-03-08",
+      "endDate": "2027-03-22",
+      "backupMemberId": "m-lucas",
+      "status": "Em aprovação",
+      "notes": "Suíte automatizada cobrirá regressão durante o recesso."
+    },
+    {
+      "id": "vac-6",
+      "memberId": "m-gabriel",
+      "startDate": "2027-04-05",
+      "endDate": "2027-04-19",
+      "backupMemberId": "m-larissa",
+      "status": "Confirmada",
+      "notes": "Monitoramento dos fluxos automáticos transferido para Dados."
+    }
+  ]
+}
