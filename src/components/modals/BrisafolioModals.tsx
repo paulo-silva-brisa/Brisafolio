@@ -31,19 +31,15 @@ import {
   ProjectPriority,
   ProjectStatus,
   ResponsibleGroup,
-  Seniority,
-  Shift,
+  RoleCategory,
   SystemCategory,
   SystemStatus,
-  VacationEntry,
-  VacationStatus,
 } from '../../types/brisafolio';
-import { DEPARTMENTS, SYSTEM_CATEGORIES } from '../../data/brisafolioData';
+import { DEPARTMENTS, ROLE_CATEGORIES, SYSTEM_CATEGORIES } from '../../data/brisafolioData';
 import {
   getDeadlineInfo,
   getGroupAccentClasses,
   getMemberTotalAllocation,
-  getVacationDays,
   inferProjectLogo,
   MAX_ALLOCATION,
   normalizeSystemUrl,
@@ -130,6 +126,99 @@ const ModalShell: React.FC<ModalShellProps> = ({
 };
 
 /* ============================================================
+   Allocation Percentage Input (no leading zero glitches)
+   ============================================================ */
+interface AllocationPercentInputProps {
+  value: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  onChange: (value: number) => void;
+  onExceedMax?: (attempted: number) => void;
+  ariaLabel?: string;
+  className?: string;
+}
+
+const AllocationPercentInput: React.FC<AllocationPercentInputProps> = ({
+  value,
+  min = 0,
+  max = 100,
+  step = 5,
+  onChange,
+  onExceedMax,
+  ariaLabel,
+  className = '',
+}) => {
+  const [draft, setDraft] = useState<string>(String(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(String(value));
+    }
+  }, [value, focused]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Allow only digits and strip leading zeros (e.g. "05" -> "5", "00" -> "0")
+    const digitsOnly = e.target.value.replace(/\D/g, '');
+    const normalized = digitsOnly.replace(/^0+(?=\d)/, '');
+
+    if (normalized === '') {
+      setDraft('');
+      onChange(0);
+      return;
+    }
+
+    const rawNumeric = Number(normalized);
+    if (rawNumeric > max) {
+      onExceedMax?.(rawNumeric);
+    }
+    const numeric = Math.max(0, Math.min(max, rawNumeric));
+    const displayValue = String(numeric);
+    setDraft(displayValue);
+    onChange(numeric);
+  };
+
+  const handleBlur = () => {
+    setFocused(false);
+    const parsed = draft === '' ? 0 : Number(draft);
+    const clamped = Math.max(min, Math.min(max, Number.isFinite(parsed) ? Math.round(parsed) : min));
+    setDraft(String(clamped));
+    onChange(clamped);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const base = draft === '' ? 0 : Number(draft);
+      const delta = e.key === 'ArrowUp' ? step : -step;
+      const next = Math.max(min, Math.min(max, base + delta));
+      setDraft(String(next));
+      onChange(next);
+    }
+  };
+
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      value={draft}
+      aria-label={ariaLabel}
+      placeholder="0"
+      onFocus={(e) => {
+        setFocused(true);
+        e.currentTarget.select();
+      }}
+      onBlur={handleBlur}
+      onChange={handleChange}
+      onKeyDown={handleKeyDown}
+      className={className}
+    />
+  );
+};
+
+/* ============================================================
    1. Edit Allocation Modal (strict <= 100% cap)
    ============================================================ */
 interface EditAllocationModalProps {
@@ -154,6 +243,7 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
 
   const [values, setValues] = useState<Record<string, number>>({});
   const [addProjectId, setAddProjectId] = useState('');
+  const [exceedHint, setExceedHint] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || !memberId) return;
@@ -164,6 +254,7 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
     });
     setValues(next);
     setAddProjectId('');
+    setExceedHint(null);
   }, [open, memberId, state.projects]);
 
   const allocatedProjects = useMemo(
@@ -189,6 +280,7 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
   const updatePct = (projectId: string, raw: number) => {
     const clamped = Math.max(0, Math.min(100, Math.round(raw || 0)));
     setValues((prev) => ({ ...prev, [projectId]: clamped }));
+    setExceedHint(null);
   };
 
   const handleRemoveProject = (projectId: string) => {
@@ -207,7 +299,12 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (overLimit) return;
+    if (overLimit) {
+      setExceedHint(
+        `Erro: a soma das alocações está em ${total}% (excede o limite de 100% em ${excess}%). Reduza ${excess}% para salvar.`
+      );
+      return;
+    }
     onSave(member.id, values);
     onClose();
   };
@@ -217,7 +314,7 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
       open={open}
       onClose={onClose}
       title={`Alocação de ${member.name}`}
-      subtitle={`${member.role} · Turno ${member.shift}`}
+      subtitle={`${member.role} · ${member.roleCategory ?? 'Dev'}`}
       icon={<SlidersHorizontal className="w-5 h-5" />}
       maxWidthClass="max-w-xl"
     >
@@ -314,14 +411,23 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
                       aria-label={`Percentual em ${proj.title}`}
                     />
                     <div className="flex items-center gap-1 shrink-0">
-                      <input
-                        type="number"
+                      <AllocationPercentInput
                         min={0}
                         max={100}
                         step={5}
                         value={val}
-                        onChange={(e) => updatePct(proj.id, Number(e.target.value))}
-                        className="w-16 px-2.5 py-1.5 rounded-xl bg-white border border-[#DCE5F2] text-xs font-mono font-bold text-center text-[#0B1E3F] focus:outline-none focus:border-[#FF5A00]"
+                        ariaLabel={`Percentual digitado em ${proj.title}`}
+                        onChange={(nextVal) => updatePct(proj.id, nextVal)}
+                        onExceedMax={(attempted) =>
+                          setExceedHint(
+                            `Você digitou ${attempted}% em "${proj.title}", mas o máximo permitido é 100%.`
+                          )
+                        }
+                        className={`w-16 px-2.5 py-1.5 rounded-xl bg-white border text-xs font-mono font-bold text-center focus:outline-none ${
+                          overLimit
+                            ? 'border-rose-400 text-rose-700'
+                            : 'border-[#DCE5F2] text-[#0B1E3F] focus:border-[#FF5A00]'
+                        }`}
                       />
                       <span className="text-xs font-bold text-slate-400">%</span>
                     </div>
@@ -358,6 +464,20 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
           </div>
         )}
 
+        {(overLimit || exceedHint) && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-xs font-semibold text-rose-700"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>
+              {overLimit
+                ? `Erro de porcentagem: soma total em ${total}% (excede 100% em ${excess}%). Reduza ${excess}% para liberar o salvamento.`
+                : exceedHint}
+            </span>
+          </div>
+        )}
+
         <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#EEF2F8]">
           <button
             type="button"
@@ -368,10 +488,13 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
           </button>
           <button
             type="submit"
-            disabled={overLimit}
-            className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#FF5A00] to-[#E64D00] hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold shadow-[0_8px_22px_-6px_rgba(255,90,0,0.4)] transition-all"
+            className={`px-6 py-2.5 rounded-full text-white text-xs font-bold shadow-[0_8px_22px_-6px_rgba(255,90,0,0.4)] transition-all ${
+              overLimit
+                ? 'bg-rose-600 hover:bg-rose-700'
+                : 'bg-gradient-to-r from-[#FF5A00] to-[#E64D00] hover:brightness-105'
+            }`}
           >
-            Salvar alocação
+            {overLimit ? `Corrija (-${excess}%) para salvar` : 'Salvar alocação'}
           </button>
         </div>
       </form>
@@ -527,7 +650,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   };
 
   const handlePctChange = (memberId: string, raw: number) => {
-    const val = Math.max(5, Math.min(100, Math.round(raw || 0)));
+    const val = Math.max(0, Math.min(100, Math.round(raw || 0)));
     setSelectedAllocs((prev) => ({ ...prev, [memberId]: val }));
     setErrorMsg(null);
   };
@@ -954,30 +1077,43 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                   </div>
 
                   {checked && (
-                    <div className="mt-2.5 pt-2 border-t border-[#FFD9C2]/70 flex items-center justify-between gap-2">
-                      <span
-                        className={`text-[10px] font-bold tabular-nums ${
-                          willExceed ? 'text-rose-700' : 'text-[#0B1E3F]'
-                        }`}
-                      >
-                        Total final: {newTotal}%
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <input
-                          type="number"
-                          min={5}
-                          max={100}
-                          step={5}
-                          value={selectedAllocs[m.id] ?? 0}
-                          onChange={(e) => handlePctChange(m.id, Number(e.target.value))}
-                          className={`w-16 px-2 py-1 rounded-xl bg-white border text-xs font-mono font-bold text-center focus:outline-none ${
-                            willExceed
-                              ? 'border-rose-400 text-rose-700'
-                              : 'border-[#FFD9C2] text-[#0B1E3F] focus:border-[#FF5A00]'
+                    <div className="mt-2.5 pt-2 border-t border-[#FFD9C2]/70 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`text-[10px] font-bold tabular-nums ${
+                            willExceed ? 'text-rose-700' : 'text-[#0B1E3F]'
                           }`}
-                        />
-                        <span className="text-[11px] font-bold text-slate-500">%</span>
+                        >
+                          Total final: {newTotal}%
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <AllocationPercentInput
+                            min={5}
+                            max={100}
+                            step={5}
+                            value={selectedAllocs[m.id] ?? 0}
+                            ariaLabel={`Percentual de ${m.name}`}
+                            onChange={(nextVal) => handlePctChange(m.id, nextVal)}
+                            onExceedMax={(attempted) =>
+                              setErrorMsg(
+                                `Você digitou ${attempted}% para ${m.name}, mas o máximo permitido é 100% (livre: ${free}%).`
+                              )
+                            }
+                            className={`w-16 px-2 py-1 rounded-xl bg-white border text-xs font-mono font-bold text-center focus:outline-none ${
+                              willExceed
+                                ? 'border-rose-400 text-rose-700'
+                                : 'border-[#FFD9C2] text-[#0B1E3F] focus:border-[#FF5A00]'
+                            }`}
+                          />
+                          <span className="text-[11px] font-bold text-slate-500">%</span>
+                        </div>
                       </div>
+                      {willExceed && (
+                        <p role="alert" className="text-[10px] font-bold text-rose-700 flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3 shrink-0" />
+                          Excede 100% em {newTotal - MAX_ALLOCATION}% — reduza para até {free}%.
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -985,6 +1121,16 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             })}
           </div>
         </div>
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-xs font-semibold text-rose-700"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
 
         <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#EEF2F8]">
           <button
@@ -1200,212 +1346,6 @@ export const GroupModal: React.FC<GroupModalProps> = ({
             className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#0B1E3F] to-[#1D549B] hover:brightness-110 text-white text-xs font-bold shadow-[0_8px_22px_-6px_rgba(29,84,155,0.38)] transition-all"
           >
             {editingGroup ? 'Salvar grupo' : 'Criar grupo'}
-          </button>
-        </div>
-      </form>
-    </ModalShell>
-  );
-};
-
-/* ============================================================
-   4. Vacation Modal (Férias Programadas)
-   ============================================================ */
-interface VacationModalProps {
-  open: boolean;
-  editingVacation: VacationEntry | null;
-  defaultMemberId?: string;
-  members: Member[];
-  onClose: () => void;
-  onSave: (vacData: Omit<VacationEntry, 'id'>, editingId?: string) => void;
-}
-
-export const VacationModal: React.FC<VacationModalProps> = ({
-  open,
-  editingVacation,
-  defaultMemberId,
-  members,
-  onClose,
-  onSave,
-}) => {
-  const [memberId, setMemberId] = useState('');
-  const [startDate, setStartDate] = useState('2027-01-15');
-  const [endDate, setEndDate] = useState('2027-01-29');
-  const [backupMemberId, setBackupMemberId] = useState('');
-  const [status, setStatus] = useState<VacationStatus>('Confirmada');
-  const [notes, setNotes] = useState('');
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    if (editingVacation) {
-      setMemberId(editingVacation.memberId);
-      setStartDate(editingVacation.startDate);
-      setEndDate(editingVacation.endDate);
-      setBackupMemberId(editingVacation.backupMemberId ?? '');
-      setStatus(editingVacation.status);
-      setNotes(editingVacation.notes ?? '');
-    } else {
-      setMemberId(defaultMemberId || members[0]?.id || '');
-      setStartDate('2027-01-15');
-      setEndDate('2027-01-29');
-      setBackupMemberId('');
-      setStatus('Em aprovação');
-      setNotes('');
-    }
-    setErrorMsg(null);
-  }, [open, editingVacation, defaultMemberId, members]);
-
-  const totalDays = getVacationDays(startDate, endDate);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!memberId) {
-      setErrorMsg('Selecione o integrante.');
-      return;
-    }
-    if (!startDate || !endDate || endDate < startDate) {
-      setErrorMsg('A data final deve ser igual ou posterior à data inicial.');
-      return;
-    }
-    onSave(
-      {
-        memberId,
-        startDate,
-        endDate,
-        backupMemberId: backupMemberId || null,
-        status,
-        notes: notes.trim() || undefined,
-      },
-      editingVacation?.id
-    );
-    onClose();
-  };
-
-  return (
-    <ModalShell
-      open={open}
-      onClose={onClose}
-      title={editingVacation ? 'Editar período de férias' : 'Agendar férias programadas'}
-      subtitle="Defina datas, status e a pessoa responsável pela cobertura"
-      icon={<CalendarClock className="w-5 h-5" />}
-      maxWidthClass="max-w-lg"
-    >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {errorMsg && (
-          <div className="flex items-center gap-2 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
-            <AlertCircle className="w-4 h-4 shrink-0" /> {errorMsg}
-          </div>
-        )}
-
-        <div>
-          <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Integrante *</label>
-          <select
-            value={memberId}
-            onChange={(e) => {
-              const next = e.target.value;
-              setMemberId(next);
-              if (backupMemberId === next) setBackupMemberId('');
-            }}
-            className="w-full px-4 py-2.5 rounded-2xl bg-[#F6F8FC] border border-[#DCE5F2] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#1D549B]"
-          >
-            {members.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name} · {m.department}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Data de início *</label>
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl bg-[#F6F8FC] border border-[#DCE5F2] text-xs font-medium text-[#0B1E3F] focus:outline-none focus:border-[#1D549B]"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Data de retorno *</label>
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl bg-[#F6F8FC] border border-[#DCE5F2] text-xs font-medium text-[#0B1E3F] focus:outline-none focus:border-[#1D549B]"
-            />
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-[#EEF4FC] border border-[#C9DCF3] px-4 py-2.5 flex items-center justify-between text-xs">
-          <span className="font-semibold text-[#1D549B]">Duração calculada</span>
-          <span className="font-display font-bold text-[#0B1E3F] tabular-nums">
-            {totalDays > 0 ? `${totalDays} ${totalDays === 1 ? 'dia' : 'dias'}` : '—'}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">
-              Cobertura / Backup
-            </label>
-            <select
-              value={backupMemberId}
-              onChange={(e) => setBackupMemberId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl bg-[#F6F8FC] border border-[#DCE5F2] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#1D549B]"
-            >
-              <option value="">Pendente de definição</option>
-              {members
-                .filter((m) => m.id !== memberId)
-                .map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Status</label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value as VacationStatus)}
-              className="w-full px-4 py-2.5 rounded-2xl bg-[#F6F8FC] border border-[#DCE5F2] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#1D549B]"
-            >
-              <option value="Confirmada">Confirmada</option>
-              <option value="Em aprovação">Em aprovação</option>
-              <option value="Em andamento">Em andamento</option>
-              <option value="Concluída">Concluída</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">
-            Observações de passagem de bastão
-          </label>
-          <textarea
-            rows={2}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Ex: Entregas prioritárias concluídas antes da saída..."
-            className="w-full px-4 py-2.5 rounded-2xl bg-[#F6F8FC] border border-[#DCE5F2] text-xs font-medium text-[#0B1E3F] focus:outline-none focus:border-[#1D549B] focus:bg-white resize-none"
-          />
-        </div>
-
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#EEF2F8]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2.5 rounded-full bg-[#F4F7FC] hover:bg-[#E6EEF9] text-[#0B1E3F] text-xs font-bold transition-colors"
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#FF5A00] to-[#E64D00] hover:brightness-105 text-white text-xs font-bold shadow-[0_8px_22px_-6px_rgba(255,90,0,0.4)] transition-all"
-          >
-            {editingVacation ? 'Salvar alterações' : 'Agendar férias'}
           </button>
         </div>
       </form>
@@ -1845,8 +1785,6 @@ const PRESET_UNIT_OPTIONS: string[] = [
   'Remoto / Home Office',
 ];
 
-const SENIORITY_OPTIONS: Seniority[] = ['Júnior', 'Pleno', 'Sênior', 'Especialista'];
-
 interface UnitComboboxProps {
   id: string;
   value: string;
@@ -1984,8 +1922,7 @@ export const EditMemberProfileModal: React.FC<EditMemberProfileModalProps> = ({
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [department, setDepartment] = useState<Department>('Desenvolvimento');
-  const [seniority, setSeniority] = useState<Seniority>('Pleno');
-  const [shift, setShift] = useState<Shift>('Manhã');
+  const [roleCategory, setRoleCategory] = useState<RoleCategory>('Dev');
   const [unit, setUnit] = useState('');
   const [bio, setBio] = useState('');
   const [skillsText, setSkillsText] = useState('');
@@ -2001,8 +1938,7 @@ export const EditMemberProfileModal: React.FC<EditMemberProfileModalProps> = ({
     setName(member.name);
     setRole(member.role);
     setDepartment(member.department);
-    setSeniority(member.seniority ?? 'Pleno');
-    setShift(member.shift);
+    setRoleCategory(member.roleCategory ?? 'Dev');
     setUnit(member.unit);
     setBio(member.bio ?? '');
     setSkillsText(member.skills.join(', '));
@@ -2064,8 +2000,7 @@ export const EditMemberProfileModal: React.FC<EditMemberProfileModalProps> = ({
       initials: computeInitials(name),
       role: role.trim() || member.role,
       department,
-      seniority,
-      shift,
+      roleCategory,
       unit: unit.trim() || member.unit,
       bio: bio.trim() || undefined,
       skills: parsedSkills.length > 0 ? parsedSkills : member.skills,
@@ -2200,7 +2135,7 @@ export const EditMemberProfileModal: React.FC<EditMemberProfileModalProps> = ({
           </div>
         </div>
 
-        {/* Department, Seniority, Shift & Unit */}
+        {/* Department, Role Category & Unit */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Área</label>
@@ -2217,32 +2152,20 @@ export const EditMemberProfileModal: React.FC<EditMemberProfileModalProps> = ({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Senioridade</label>
+            <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Cargo / Papel</label>
             <select
-              value={seniority}
-              onChange={(e) => setSeniority(e.target.value as Seniority)}
+              value={roleCategory}
+              onChange={(e) => setRoleCategory(e.target.value as RoleCategory)}
               className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F4F8FE] border border-[#C9DCF3] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#1D549B]"
             >
-              {SENIORITY_OPTIONS.map((sen) => (
-                <option key={sen} value={sen}>
-                  {sen}
+              {ROLE_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
                 </option>
               ))}
             </select>
           </div>
-          <div>
-            <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Turno</label>
-            <select
-              value={shift}
-              onChange={(e) => setShift(e.target.value as Shift)}
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F4F8FE] border border-[#C9DCF3] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#1D549B]"
-            >
-              <option value="Manhã">Manhã</option>
-              <option value="Tarde">Tarde</option>
-              <option value="Noite">Noite</option>
-            </select>
-          </div>
-          <div>
+          <div className="sm:col-span-2">
             <label
               htmlFor="edit-profile-unit"
               className="block text-xs font-bold text-[#0B1E3F] mb-1.5"
@@ -2351,8 +2274,7 @@ export const NewMemberModal: React.FC<NewMemberModalProps> = ({
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [department, setDepartment] = useState<Department>('Desenvolvimento');
-  const [seniority, setSeniority] = useState<Seniority>('Pleno');
-  const [shift, setShift] = useState<Shift>('Manhã');
+  const [roleCategory, setRoleCategory] = useState<RoleCategory>('Dev');
   const [unit, setUnit] = useState('Fortaleza · Sede Aldeota');
   const [email, setEmail] = useState('');
   const [matricula, setMatricula] = useState('');
@@ -2367,8 +2289,7 @@ export const NewMemberModal: React.FC<NewMemberModalProps> = ({
     setName('');
     setRole('');
     setDepartment('Desenvolvimento');
-    setSeniority('Pleno');
-    setShift('Manhã');
+    setRoleCategory('Dev');
     setUnit('Fortaleza · Sede Aldeota');
     setEmail('');
     setMatricula('');
@@ -2414,8 +2335,7 @@ export const NewMemberModal: React.FC<NewMemberModalProps> = ({
       name: cleanName,
       role: cleanRole,
       department,
-      seniority,
-      shift,
+      roleCategory,
       initials: computeInitials(cleanName),
       avatarBg,
       bio: bio.trim() || undefined,
@@ -2448,7 +2368,7 @@ export const NewMemberModal: React.FC<NewMemberModalProps> = ({
       open={open}
       onClose={onClose}
       title="Novo integrante"
-      subtitle="Cadastre uma pessoa fictícia com papel, senioridade e habilidades"
+      subtitle="Cadastre uma pessoa fictícia com papel, cargo e habilidades"
       icon={<UserPlus className="w-5 h-5" />}
       maxWidthClass="max-w-xl"
     >
@@ -2502,32 +2422,20 @@ export const NewMemberModal: React.FC<NewMemberModalProps> = ({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Senioridade *</label>
+            <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Cargo / Papel *</label>
             <select
-              value={seniority}
-              onChange={(e) => setSeniority(e.target.value as Seniority)}
+              value={roleCategory}
+              onChange={(e) => setRoleCategory(e.target.value as RoleCategory)}
               className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F4F8FE] border border-[#C9DCF3] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#1D549B]"
             >
-              {SENIORITY_OPTIONS.map((sen) => (
-                <option key={sen} value={sen}>
-                  {sen}
+              {ROLE_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
                 </option>
               ))}
             </select>
           </div>
-          <div>
-            <label className="block text-xs font-bold text-[#0B1E3F] mb-1.5">Turno</label>
-            <select
-              value={shift}
-              onChange={(e) => setShift(e.target.value as Shift)}
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F4F8FE] border border-[#C9DCF3] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#1D549B]"
-            >
-              <option value="Manhã">Manhã</option>
-              <option value="Tarde">Tarde</option>
-              <option value="Noite">Noite</option>
-            </select>
-          </div>
-          <div>
+          <div className="sm:col-span-2">
             <label
               htmlFor="new-member-unit"
               className="block text-xs font-bold text-[#0B1E3F] mb-1.5"

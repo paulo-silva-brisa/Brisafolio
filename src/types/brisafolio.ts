@@ -5,17 +5,45 @@ export type Department =
   | 'Dados & Analytics'
   | 'Infraestrutura';
 
-export type Shift = 'Manhã' | 'Tarde' | 'Noite';
-
 export type ProjectStatus = 'Planejado' | 'Em andamento' | 'Em revisão' | 'Concluído';
 
-export type VacationStatus = 'Confirmada' | 'Em aprovação' | 'Em andamento' | 'Concluída';
-
-export type Seniority = 'Júnior' | 'Pleno' | 'Sênior' | 'Especialista';
+export type RoleCategory =
+  | 'PO'
+  | 'Dev'
+  | 'QA'
+  | 'DB'
+  | 'Tech Lead'
+  | 'Gestor'
+  | 'Governança';
 
 export type GroupStatus = 'Ativa' | 'Pausada' | 'Encerrada';
 
 export type ProjectPriority = 'Alta' | 'Média' | 'Baixa';
+
+export type WeeklyEventCategory =
+  | 'Alocação'
+  | 'Projeto'
+  | 'Squad'
+  | 'Pessoa'
+  | 'Sistema'
+  | 'Task'
+  | 'Risco';
+
+export type WeeklyEventImpact = 'Positivo' | 'Neutro' | 'Atenção';
+
+export interface WeeklySummaryEvent {
+  id: string;
+  date: string; // YYYY-MM-DD
+  timestamp: string; // ISO timestamp
+  category: WeeklyEventCategory;
+  title: string;
+  description: string;
+  memberId?: string;
+  projectId?: string;
+  groupId?: string;
+  impact: WeeklyEventImpact;
+  manual?: boolean;
+}
 
 export interface MemberPost {
   id: string;
@@ -28,8 +56,7 @@ export interface Member {
   name: string;
   role: string;
   department: Department;
-  seniority?: Seniority;
-  shift: Shift;
+  roleCategory?: RoleCategory;
   initials: string;
   avatarBg: string; // Tailwind bg class from orange/navy/blue palette
   photoUrl?: string; // Resized base64 data URL or safe https:// image URL
@@ -93,16 +120,6 @@ export interface Project {
   tasks?: ProjectTask[]; // Tarefas operacionais do projeto
 }
 
-export interface VacationEntry {
-  id: string;
-  memberId: string;
-  startDate: string; // YYYY-MM-DD
-  endDate: string; // YYYY-MM-DD
-  backupMemberId: string | null;
-  status: VacationStatus;
-  notes?: string;
-}
-
 export type SystemCategory =
   | 'Aplicativo'
   | 'Portal Web'
@@ -130,20 +147,20 @@ export interface BrisafolioState {
   groups: ResponsibleGroup[];
   systems: IntegratedSystem[];
   projects: Project[];
-  vacations: VacationEntry[];
+  weeklyEvents: WeeklySummaryEvent[];
   updatedAt: string;
 }
 
 export type ActiveTab =
   | 'dashboard'
   | 'hub'
+  | 'weekly-summary'
   | 'analytics'
   | 'allocation'
   | 'projects'
   | 'groups'
   | 'systems'
   | 'members'
-  | 'vacations'
   | 'profile'
   | 'group-detail';
 

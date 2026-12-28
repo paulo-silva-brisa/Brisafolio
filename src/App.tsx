@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
-  CalendarClock,
   CheckCircle2,
   Download,
+  FileText,
   FolderKanban,
   Gauge,
   Info,
@@ -30,15 +30,19 @@ import {
   SystemStatus,
   TaskStatus,
   ToastItem,
-  VacationEntry,
+  WeeklyEventCategory,
+  WeeklyEventImpact,
+  WeeklySummaryEvent,
 } from './types/brisafolio';
-import { BRISAFOLIO_STORAGE_KEY, createHomologState } from './data/brisafolioData';
+import { BRISAFOLIO_STORAGE_KEY, createHomologState, inferRoleCategory } from './data/brisafolioData';
 import {
   exportBrisafolioJson,
   generateId,
   getMemberTotalAllocation,
+  getWeekBounds,
   inferProjectLogo,
   MAX_ALLOCATION,
+  toIsoDateLocal,
 } from './utils/brisafolio';
 import { BrisafolioLogo } from './components/BrisafolioLogo';
 import { DashboardView } from './components/views/DashboardView';
@@ -51,7 +55,7 @@ import { GroupDetailView } from './components/views/GroupDetailView';
 import { SystemsView } from './components/views/SystemsView';
 import { MembersDirectoryView } from './components/views/MembersDirectoryView';
 import { MemberProfileView } from './components/views/MemberProfileView';
-import { VacationsView } from './components/views/VacationsView';
+import { WeeklySummaryView } from './components/views/WeeklySummaryView';
 import { QuickTransferModal } from './components/modals/QuickTransferModal';
 import { usePreferences } from './context/PreferencesContext';
 import {
@@ -72,7 +76,6 @@ import {
   ProjectModal,
   QrCodeModal,
   SystemModal,
-  VacationModal,
 } from './components/modals/BrisafolioModals';
 
 function ensureSeedTasks(projects: Project[]): Project[] {
@@ -114,17 +117,21 @@ function loadInitialState(): BrisafolioState {
       Array.isArray(parsed.members) &&
       Array.isArray(parsed.groups) &&
       Array.isArray(parsed.projects) &&
-      Array.isArray(parsed.vacations) &&
       parsed.groups.length > 0
     ) {
       const seed = createHomologState();
       return {
-        version: 6,
+        version: 7,
         environmentLabel: 'Homologação',
-        members: parsed.members.map((m) => ({
-          ...m,
-          seniority: m.seniority ?? 'Pleno',
-        })),
+        members: parsed.members.map((m) => {
+          const clean = { ...(m as Member & { shift?: unknown; seniority?: unknown }) };
+          delete clean.shift;
+          delete clean.seniority;
+          return {
+            ...clean,
+            roleCategory: clean.roleCategory ?? inferRoleCategory(clean.role, clean.department),
+          };
+        }),
         groups: parsed.groups.map((g) => ({
           ...g,
           status: g.status ?? 'Ativa',
@@ -137,7 +144,7 @@ function loadInitialState(): BrisafolioState {
             logo: p.logo || inferProjectLogo(p.title, p.tags),
           }))
         ),
-        vacations: parsed.vacations,
+        weeklyEvents: Array.isArray(parsed.weeklyEvents) ? parsed.weeklyEvents : seed.weeklyEvents,
         updatedAt: parsed.updatedAt ?? new Date().toISOString(),
       };
     }
@@ -161,7 +168,7 @@ const NAV_ITEMS: {
   { id: 'groups', labelKey: 'nav.groups', icon: Layers },
   { id: 'systems', labelKey: 'nav.systems', icon: Server },
   { id: 'members', labelKey: 'nav.members', icon: Users },
-  { id: 'vacations', labelKey: 'nav.vacations', icon: CalendarClock },
+  { id: 'weekly-summary', labelKey: 'nav.weeklySummary', icon: FileText },
 ];
 
 const HEADER_KEYS: Record<ActiveTab, { title: TranslationKey; subtitle: TranslationKey }> = {
@@ -173,7 +180,7 @@ const HEADER_KEYS: Record<ActiveTab, { title: TranslationKey; subtitle: Translat
   groups: { title: 'header.groups.title', subtitle: 'header.groups.subtitle' },
   systems: { title: 'header.systems.title', subtitle: 'header.systems.subtitle' },
   members: { title: 'header.members.title', subtitle: 'header.members.subtitle' },
-  vacations: { title: 'header.vacations.title', subtitle: 'header.vacations.subtitle' },
+  'weekly-summary': { title: 'header.weekly-summary.title', subtitle: 'header.weekly-summary.subtitle' },
   profile: { title: 'header.profile.title', subtitle: 'header.profile.subtitle' },
   'group-detail': { title: 'header.group-detail.title', subtitle: 'header.group-detail.subtitle' },
 };
@@ -199,10 +206,6 @@ export default function App() {
 
   const [systemModalOpen, setSystemModalOpen] = useState(false);
   const [editingSystem, setEditingSystem] = useState<IntegratedSystem | null>(null);
-
-  const [vacationModalOpen, setVacationModalOpen] = useState(false);
-  const [editingVacation, setEditingVacation] = useState<VacationEntry | null>(null);
-  const [defaultVacationMemberId, setDefaultVacationMemberId] = useState<string | undefined>();
 
   const [qrMemberId, setQrMemberId] = useState<string | null>(null);
   const [editProfileMemberId, setEditProfileMemberId] = useState<string | null>(null);
@@ -231,10 +234,28 @@ export default function App() {
     const id = generateId('toast');
     setToasts((prev) => [...prev.slice(-2), { id, type, text }]);
     announce(text);
+    const duration = type === 'error' ? 6500 : 3600;
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((tItem) => tItem.id !== id));
-    }, 3600);
+    }, duration);
   };
+
+  const makeWeeklyEvent = (
+    event: Omit<WeeklySummaryEvent, 'id' | 'date' | 'timestamp'> & { date?: string }
+  ): WeeklySummaryEvent => {
+    const now = new Date();
+    return {
+      ...event,
+      id: generateId('wk'),
+      date: event.date || toIsoDateLocal(now),
+      timestamp: now.toISOString(),
+    };
+  };
+
+  const withWeeklyEvent = (
+    prevEvents: WeeklySummaryEvent[],
+    event: Omit<WeeklySummaryEvent, 'id' | 'date' | 'timestamp'> & { date?: string }
+  ): WeeklySummaryEvent[] => [makeWeeklyEvent(event), ...prevEvents].slice(0, 200);
 
   const openMemberProfile = (memberId: string) => {
     setSelectedMemberId(memberId);
@@ -281,6 +302,7 @@ export default function App() {
       return;
     }
 
+    const member = state.members.find((m) => m.id === memberId);
     setState((prev) => ({
       ...prev,
       updatedAt: new Date().toISOString(),
@@ -293,9 +315,15 @@ export default function App() {
         }
         return { ...p, allocations: others };
       }),
+      weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+        category: 'Alocação',
+        title: `Alocação de ${member?.name ?? 'integrante'} ajustada (${sum}%)`,
+        description: `Capacidade total comprometida atualizada para ${sum}%${sum >= 100 ? ' (no limite de 100%).' : ` (${100 - sum}% livre).`}`,
+        impact: sum >= 90 ? 'Atenção' : 'Neutro',
+        memberId,
+      }),
     }));
 
-    const member = state.members.find((m) => m.id === memberId);
     notify(`Alocação de ${member?.name ?? 'integrante'} atualizada para ${sum}%.`);
   };
 
@@ -319,6 +347,20 @@ export default function App() {
     pct: number;
     moveAll: boolean;
   }) => {
+    const mem = state.members.find((m) => m.id === memberId);
+    const src = state.projects.find((p) => p.id === fromProjectId);
+    const dst = state.projects.find((p) => p.id === toProjectId);
+    const totalBefore = getMemberTotalAllocation(state.projects, memberId);
+    const srcCurrent = src?.allocations.find((a) => a.memberId === memberId)?.pct ?? 0;
+    const removed = fromProjectId ? (moveAll ? srcCurrent : Math.min(pct, srcCurrent)) : 0;
+    const totalAfter = totalBefore - removed + pct;
+    if (totalAfter > MAX_ALLOCATION) {
+      notify(
+        `Erro: ${mem?.name ?? 'Integrante'} ficaria com ${totalAfter}% (excede o limite de 100% em ${totalAfter - MAX_ALLOCATION}%).`,
+        'error'
+      );
+      return;
+    }
     setState((prev) => {
       const nextProjects = prev.projects.map((p) => {
         const current = p.allocations.find((a) => a.memberId === memberId)?.pct ?? 0;
@@ -336,14 +378,28 @@ export default function App() {
         }
         return p;
       });
-      return { ...prev, updatedAt: new Date().toISOString(), projects: nextProjects };
+      return {
+        ...prev,
+        updatedAt: new Date().toISOString(),
+        projects: nextProjects,
+        weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+          category: 'Alocação',
+          title: `${mem?.name ?? 'Integrante'} movido(a) para ${dst?.title ?? 'projeto'} (${pct}%)`,
+          description: src
+            ? `Realocação de ${pct}% vinda de "${src.title}" para "${dst?.title ?? 'projeto'}".`
+            : `Alocação de ${pct}% adicionada em "${dst?.title ?? 'projeto'}".`,
+          impact: 'Neutro',
+          memberId,
+          projectId: toProjectId,
+          groupId: dst?.groupId,
+        }),
+      };
     });
-    const mem = state.members.find((m) => m.id === memberId);
-    const dst = state.projects.find((p) => p.id === toProjectId);
     notify(`${mem?.name ?? 'Integrante'} movido(a) para "${dst?.title ?? 'projeto'}" (${pct}%).`);
   };
 
   const handleUpdateProjectStatus = (projectId: string, status: ProjectStatus) => {
+    const pr = state.projects.find((p) => p.id === projectId);
     setState((prev) => ({
       ...prev,
       updatedAt: new Date().toISOString(),
@@ -352,18 +408,35 @@ export default function App() {
           ? { ...p, status, progress: status === 'Concluído' ? 100 : p.progress }
           : p
       ),
+      weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+        category: 'Projeto',
+        title: `Status de "${pr?.title ?? 'projeto'}" → ${status}`,
+        description:
+          status === 'Concluído'
+            ? 'Entrega concluída e progresso atualizado automaticamente para 100%.'
+            : `Projeto movido de "${pr?.status ?? '—'}" para "${status}".`,
+        impact: status === 'Concluído' ? 'Positivo' : status === 'Em revisão' ? 'Atenção' : 'Neutro',
+        projectId,
+        groupId: pr?.groupId,
+      }),
     }));
-    const pr = state.projects.find((p) => p.id === projectId);
     notify(`Status de "${pr?.title ?? 'projeto'}" atualizado para ${status}.`);
   };
 
   const handleUpdateSystemStatus = (systemId: string, status: SystemStatus) => {
+    const sys = state.systems.find((s) => s.id === systemId);
     setState((prev) => ({
       ...prev,
       updatedAt: new Date().toISOString(),
       systems: prev.systems.map((s) => (s.id === systemId ? { ...s, status } : s)),
+      weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+        category: 'Sistema',
+        title: `Sistema "${sys?.name ?? 'sistema'}" → ${status}`,
+        description: `Situação operacional atualizada de "${sys?.status ?? '—'}" para "${status}".`,
+        impact: status === 'Ativo' ? 'Positivo' : status === 'Homologação' ? 'Atenção' : 'Neutro',
+        groupId: sys?.ownerGroupId,
+      }),
     }));
-    const sys = state.systems.find((s) => s.id === systemId);
     notify(`Status de "${sys?.name ?? 'sistema'}" atualizado para ${status}.`);
   };
 
@@ -379,6 +452,8 @@ export default function App() {
       );
       return;
     }
+    const mem = state.members.find((m) => m.id === memberId);
+    const proj = state.projects.find((p) => p.id === projectId);
     setState((prev) => ({
       ...prev,
       updatedAt: new Date().toISOString(),
@@ -390,12 +465,21 @@ export default function App() {
           allocations: pct > 0 ? [...others, { memberId, pct }] : others,
         };
       }),
+      weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+        category: 'Alocação',
+        title: `Planilha: ${mem?.name.split(' ')[0] ?? 'integrante'} em ${pct}% (${proj?.title ?? 'projeto'})`,
+        description: `Alocação ajustada na Central do Gestor. Total da pessoa: ${otherTotal + pct}%.`,
+        impact: otherTotal + pct >= 95 ? 'Atenção' : 'Neutro',
+        memberId,
+        projectId,
+        groupId: proj?.groupId,
+      }),
     }));
-    const mem = state.members.find((m) => m.id === memberId);
     notify(`Planilha atualizada: ${mem?.name.split(' ')[0] ?? 'integrante'} em ${pct}%.`);
   };
 
   const handleAddTask = (projectId: string, task: Omit<ProjectTask, 'id'>) => {
+    const proj = state.projects.find((p) => p.id === projectId);
     setState((prev) => ({
       ...prev,
       updatedAt: new Date().toISOString(),
@@ -404,11 +488,22 @@ export default function App() {
           ? { ...p, tasks: [{ ...task, id: generateId('tsk') }, ...(p.tasks ?? [])] }
           : p
       ),
+      weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+        category: 'Task',
+        title: `Nova task: "${task.title}"`,
+        description: `Adicionada no projeto "${proj?.title ?? 'projeto'}" com prioridade ${task.priority}.`,
+        impact: 'Neutro',
+        projectId,
+        groupId: proj?.groupId,
+        memberId: task.assigneeId,
+      }),
     }));
     notify(`Task "${task.title}" adicionada.`);
   };
 
   const handleToggleTaskStatus = (projectId: string, taskId: string, nextStatus: TaskStatus) => {
+    const proj = state.projects.find((p) => p.id === projectId);
+    const task = proj?.tasks?.find((tk) => tk.id === taskId);
     setState((prev) => ({
       ...prev,
       updatedAt: new Date().toISOString(),
@@ -422,6 +517,18 @@ export default function App() {
             }
           : p
       ),
+      weeklyEvents:
+        nextStatus === 'Concluída' && task
+          ? withWeeklyEvent(prev.weeklyEvents, {
+              category: 'Task',
+              title: `Task concluída: "${task.title}"`,
+              description: `Marcada como concluída no projeto "${proj?.title ?? 'projeto'}".`,
+              impact: 'Positivo',
+              projectId,
+              groupId: proj?.groupId,
+              memberId: task.assigneeId,
+            })
+          : prev.weeklyEvents,
     }));
   };
 
@@ -440,10 +547,18 @@ export default function App() {
 
   /* -------------------- Member CRUD & Profile Personalization -------------------- */
   const handleSaveMemberProfile = (memberId: string, patch: Partial<Member>) => {
+    const target = state.members.find((m) => m.id === memberId);
     setState((prev) => ({
       ...prev,
       updatedAt: new Date().toISOString(),
       members: prev.members.map((m) => (m.id === memberId ? { ...m, ...patch } : m)),
+      weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+        category: 'Pessoa',
+        title: `Perfil atualizado: ${patch.name ?? target?.name ?? 'integrante'}`,
+        description: `Dados cadastrais, unidade ou competências atualizados no diretório.`,
+        impact: 'Neutro',
+        memberId,
+      }),
     }));
     notify('Perfil personalizado salvo com sucesso.');
   };
@@ -460,12 +575,20 @@ export default function App() {
     const newMember: Member = {
       ...memberData,
       id: generateId('mem'),
-      seniority: memberData.seniority ?? 'Pleno',
+      roleCategory:
+        memberData.roleCategory ?? inferRoleCategory(memberData.role, memberData.department),
     };
     setState((prev) => ({
       ...prev,
       updatedAt: new Date().toISOString(),
       members: [newMember, ...prev.members],
+      weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+        category: 'Pessoa',
+        title: `Novo integrante: ${newMember.name}`,
+        description: `${newMember.role} (${newMember.roleCategory ?? 'Dev'}) adicionado(a) na unidade ${newMember.unit}.`,
+        impact: 'Positivo',
+        memberId: newMember.id,
+      }),
     }));
     notify(`Integrante "${newMember.name}" adicionado com sucesso.`);
   };
@@ -486,7 +609,7 @@ export default function App() {
       title: 'Excluir integrante',
       description:
         allocCount > 0
-          ? `Deseja remover "${target.name}"? As alocações em ${allocCount} projeto(s) e férias vinculadas também serão removidas.`
+          ? `Deseja remover "${target.name}"? As alocações em ${allocCount} projeto(s) também serão removidas.`
           : `Deseja remover "${target.name}" do diretório de pessoas?`,
       confirmLabel: 'Excluir integrante',
       onConfirm: () => {
@@ -501,7 +624,12 @@ export default function App() {
             ...p,
             allocations: p.allocations.filter((a) => a.memberId !== memberId),
           })),
-          vacations: prev.vacations.filter((v) => v.memberId !== memberId),
+          weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+            category: 'Pessoa',
+            title: `Integrante removido: ${target.name}`,
+            description: `Removido(a) do diretório${allocCount > 0 ? ` e desalocado(a) de ${allocCount} projeto(s).` : '.'}`,
+            impact: 'Atenção',
+          }),
         }));
         if (selectedMemberId === memberId) {
           setSelectedMemberId(null);
@@ -529,20 +657,27 @@ export default function App() {
       }
     }
 
+    const newProjId = editingId ?? generateId('prj');
     setState((prev) => {
-      if (editingId) {
-        return {
-          ...prev,
-          updatedAt: new Date().toISOString(),
-          projects: prev.projects.map((p) =>
+      const nextProjects = editingId
+        ? prev.projects.map((p) =>
             p.id === editingId ? { ...projectData, id: editingId } : p
-          ),
-        };
-      }
+          )
+        : [{ ...projectData, id: newProjId }, ...prev.projects];
       return {
         ...prev,
         updatedAt: new Date().toISOString(),
-        projects: [{ ...projectData, id: generateId('prj') }, ...prev.projects],
+        projects: nextProjects,
+        weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+          category: 'Projeto',
+          title: editingId
+            ? `Projeto atualizado: "${projectData.title}"`
+            : `Novo projeto criado: "${projectData.title}"`,
+          description: `Status: ${projectData.status} · Prioridade: ${projectData.priority ?? 'Média'} · ${projectData.allocations.length} integrante(s) alocado(s).`,
+          impact: editingId ? 'Neutro' : 'Positivo',
+          projectId: newProjId,
+          groupId: projectData.groupId,
+        }),
       };
     });
 
@@ -560,6 +695,13 @@ export default function App() {
           ...prev,
           updatedAt: new Date().toISOString(),
           projects: prev.projects.filter((p) => p.id !== projectId),
+          weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+            category: 'Projeto',
+            title: `Projeto removido: "${target.title}"`,
+            description: `Removido do portfólio; capacidade dos integrantes liberada automaticamente.`,
+            impact: 'Atenção',
+            groupId: target.groupId,
+          }),
         }));
         notify(`Projeto "${target.title}" removido.`);
       },
@@ -568,20 +710,26 @@ export default function App() {
 
   /* -------------------- Group CRUD -------------------- */
   const handleSaveGroup = (groupData: Omit<ResponsibleGroup, 'id'>, editingId?: string) => {
+    const newGroupId = editingId ?? generateId('grp');
     setState((prev) => {
-      if (editingId) {
-        return {
-          ...prev,
-          updatedAt: new Date().toISOString(),
-          groups: prev.groups.map((g) =>
+      const nextGroups = editingId
+        ? prev.groups.map((g) =>
             g.id === editingId ? { ...groupData, id: editingId } : g
-          ),
-        };
-      }
+          )
+        : [...prev.groups, { ...groupData, id: newGroupId }];
       return {
         ...prev,
         updatedAt: new Date().toISOString(),
-        groups: [...prev.groups, { ...groupData, id: generateId('grp') }],
+        groups: nextGroups,
+        weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+          category: 'Squad',
+          title: editingId
+            ? `Squad atualizada: ${groupData.name}`
+            : `Nova squad criada: ${groupData.name}`,
+          description: `Área: ${groupData.area} · Status: ${groupData.status ?? 'Ativa'}.`,
+          impact: editingId ? 'Neutro' : 'Positivo',
+          groupId: newGroupId,
+        }),
       };
     });
     notify(editingId ? 'Grupo responsável atualizado.' : 'Novo grupo responsável criado.');
@@ -611,6 +759,16 @@ export default function App() {
           projects: prev.projects.map((p) =>
             p.groupId === groupId ? { ...p, groupId: fallbackGroup.id } : p
           ),
+          weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+            category: 'Squad',
+            title: `Squad removida: ${target.name}`,
+            description:
+              linkedCount > 0
+                ? `${linkedCount} projeto(s) transferido(s) para "${fallbackGroup.name}".`
+                : 'Squad removida do portfólio.',
+            impact: 'Atenção',
+            groupId: fallbackGroup.id,
+          }),
         }));
         notify(`Grupo "${target.name}" removido.`);
         if (selectedGroupId === groupId) {
@@ -621,31 +779,35 @@ export default function App() {
     });
   };
 
-  /* -------------------- Vacation CRUD -------------------- */
-  const handleOpenNewVacation = (memberId?: string) => {
-    setEditingVacation(null);
-    setDefaultVacationMemberId(memberId);
-    setVacationModalOpen(true);
+  /* -------------------- Weekly Summary Notes CRUD -------------------- */
+  const handleAddWeeklyNote = (note: {
+    date: string;
+    category: WeeklyEventCategory;
+    title: string;
+    description: string;
+    impact: WeeklyEventImpact;
+    groupId?: string;
+    projectId?: string;
+    memberId?: string;
+  }) => {
+    setState((prev) => ({
+      ...prev,
+      updatedAt: new Date().toISOString(),
+      weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+        ...note,
+        manual: true,
+      }),
+    }));
+    notify('Registro adicionado ao Resumo do Gestor.');
   };
 
-  const handleSaveVacation = (vacData: Omit<VacationEntry, 'id'>, editingId?: string) => {
-    setState((prev) => {
-      if (editingId) {
-        return {
-          ...prev,
-          updatedAt: new Date().toISOString(),
-          vacations: prev.vacations.map((v) =>
-            v.id === editingId ? { ...vacData, id: editingId } : v
-          ),
-        };
-      }
-      return {
-        ...prev,
-        updatedAt: new Date().toISOString(),
-        vacations: [...prev.vacations, { ...vacData, id: generateId('vac') }],
-      };
-    });
-    notify(editingId ? 'Período de férias atualizado.' : 'Férias programadas registradas.');
+  const handleDeleteWeeklyEvent = (eventId: string) => {
+    setState((prev) => ({
+      ...prev,
+      updatedAt: new Date().toISOString(),
+      weeklyEvents: prev.weeklyEvents.filter((ev) => ev.id !== eventId),
+    }));
+    notify('Registro removido do resumo semanal.');
   };
 
   /* -------------------- Integrated Systems CRUD -------------------- */
@@ -671,12 +833,26 @@ export default function App() {
                 ),
               }))
             : prev.projects,
+          weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+            category: 'Sistema',
+            title: `Sistema atualizado: ${systemData.name}`,
+            description: `Status: ${systemData.status} · Categoria: ${systemData.category}.`,
+            impact: 'Neutro',
+            groupId: systemData.ownerGroupId,
+          }),
         };
       }
       return {
         ...prev,
         updatedAt: new Date().toISOString(),
         systems: [{ ...systemData, id: generateId('sys') }, ...prev.systems],
+        weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+          category: 'Sistema',
+          title: `Novo sistema integrado: ${systemData.name}`,
+          description: `Status inicial: ${systemData.status} · Categoria: ${systemData.category}.`,
+          impact: 'Positivo',
+          groupId: systemData.ownerGroupId,
+        }),
       };
     });
     notify(editingId ? 'Sistema atualizado com sucesso.' : 'Novo sistema integrado cadastrado.');
@@ -693,24 +869,15 @@ export default function App() {
           ...prev,
           updatedAt: new Date().toISOString(),
           systems: prev.systems.filter((s) => s.id !== systemId),
+          weeklyEvents: withWeeklyEvent(prev.weeklyEvents, {
+            category: 'Sistema',
+            title: `Sistema removido: ${target.name}`,
+            description: 'Removido do catálogo de sistemas integrados.',
+            impact: 'Atenção',
+            groupId: target.ownerGroupId,
+          }),
         }));
         notify(`Sistema "${target.name}" removido.`);
-      },
-    });
-  };
-
-  const handleDeleteVacation = (vacId: string) => {
-    setConfirmState({
-      title: 'Remover agendamento de férias',
-      description: 'Tem certeza de que deseja excluir este período de férias da agenda?',
-      confirmLabel: 'Remover período',
-      onConfirm: () => {
-        setState((prev) => ({
-          ...prev,
-          updatedAt: new Date().toISOString(),
-          vacations: prev.vacations.filter((v) => v.id !== vacId),
-        }));
-        notify('Agendamento de férias removido.');
       },
     });
   };
@@ -727,19 +894,23 @@ export default function App() {
           !Array.isArray(parsed.members) ||
           !Array.isArray(parsed.groups) ||
           !Array.isArray(parsed.projects) ||
-          !Array.isArray(parsed.vacations) ||
           parsed.groups.length === 0
         ) {
           throw new Error('Estrutura inválida');
         }
         const seed = createHomologState();
         setState({
-          version: 6,
+          version: 7,
           environmentLabel: 'Homologação',
-          members: parsed.members.map((m) => ({
-            ...m,
-            seniority: m.seniority ?? 'Pleno',
-          })),
+          members: parsed.members.map((m) => {
+            const clean = { ...(m as Member & { shift?: unknown; seniority?: unknown }) };
+            delete clean.shift;
+            delete clean.seniority;
+            return {
+              ...clean,
+              roleCategory: clean.roleCategory ?? inferRoleCategory(clean.role, clean.department),
+            };
+          }),
           groups: parsed.groups.map((g) => ({
             ...g,
             status: g.status ?? 'Ativa',
@@ -752,7 +923,7 @@ export default function App() {
               logo: p.logo || inferProjectLogo(p.title, p.tags),
             }))
           ),
-          vacations: parsed.vacations,
+          weeklyEvents: Array.isArray(parsed.weeklyEvents) ? parsed.weeklyEvents : seed.weeklyEvents,
           updatedAt: new Date().toISOString(),
         });
         notify('Base de homologação importada com sucesso.');
@@ -779,7 +950,10 @@ export default function App() {
     });
   };
 
-  const nextUpcomingVacationCount = state.vacations.filter((v) => v.status !== 'Concluída').length;
+  const currentWeekBounds = getWeekBounds(0);
+  const currentWeekEventCount = state.weeklyEvents.filter(
+    (ev) => ev.date >= currentWeekBounds.startDate && ev.date <= currentWeekBounds.endDate
+  ).length;
   const headerKeys = HEADER_KEYS[activeTab];
   const headerInfo = { title: t(headerKeys.title), subtitle: t(headerKeys.subtitle) };
   const qrMember = state.members.find((m) => m.id === qrMemberId) ?? null;
@@ -985,11 +1159,11 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => handleNavigate('vacations')}
+                onClick={() => handleNavigate('weekly-summary')}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#FFF3EB] border border-[#E2E8F2] hover:border-[#FFD9C2] text-[#0B1E3F] hover:text-[#E64D00] text-xs font-bold shadow-sm transition-colors whitespace-nowrap"
               >
-                <CalendarClock className="w-3.5 h-3.5 text-[#FF5A00]" aria-hidden="true" />
-                {t('app.vacationsCount')} ({nextUpcomingVacationCount})
+                <FileText className="w-3.5 h-3.5 text-[#FF5A00]" aria-hidden="true" />
+                {t('app.weeklySummaryCount')} ({currentWeekEventCount})
               </button>
             </div>
           </div>
@@ -1122,17 +1296,15 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'vacations' && (
-            <VacationsView
+          {activeTab === 'weekly-summary' && (
+            <WeeklySummaryView
               state={state}
-              onNewVacation={() => handleOpenNewVacation()}
-              onEditVacation={(vac) => {
-                setEditingVacation(vac);
-                setDefaultVacationMemberId(vac.memberId);
-                setVacationModalOpen(true);
-              }}
-              onDeleteVacation={handleDeleteVacation}
+              onAddNote={handleAddWeeklyNote}
+              onDeleteEvent={handleDeleteWeeklyEvent}
               onOpenMemberProfile={openMemberProfile}
+              onOpenGroupDetail={openGroupDetail}
+              onOpenProjects={() => handleNavigate('projects')}
+              onNotify={(text) => notify(text)}
             />
           )}
 
@@ -1144,7 +1316,6 @@ export default function App() {
               onOpenProfile={openMemberProfile}
               onManageAllocation={(id) => setAllocMemberId(id)}
               onOpenQrCode={(id) => setQrMemberId(id)}
-              onScheduleVacation={(id) => handleOpenNewVacation(id)}
               onEditProfile={(id) => setEditProfileMemberId(id)}
               onOpenGroupProjects={handleOpenGroupProjects}
               onDeleteMember={handleDeleteMember}
@@ -1185,15 +1356,6 @@ export default function App() {
         groups={state.groups}
         onClose={() => setSystemModalOpen(false)}
         onSave={handleSaveSystem}
-      />
-
-      <VacationModal
-        open={vacationModalOpen}
-        editingVacation={editingVacation}
-        defaultMemberId={defaultVacationMemberId}
-        members={state.members}
-        onClose={() => setVacationModalOpen(false)}
-        onSave={handleSaveVacation}
       />
 
       <QrCodeModal
@@ -1240,18 +1402,19 @@ export default function App() {
 
       {/* Toast Notifications */}
       <div
-        className="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"
-        aria-live="polite"
+        className="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+        aria-live="assertive"
       >
         {toasts.map((tItem) => (
           <div
             key={tItem.id}
-            className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#0B1E3F] text-white text-xs font-semibold shadow-[0_14px_32px_-8px_rgba(11,30,63,0.45)] border ${
+            role={tItem.type === 'error' ? 'alert' : 'status'}
+            className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl text-white text-xs font-semibold shadow-[0_14px_32px_-8px_rgba(11,30,63,0.5)] border ${
               tItem.type === 'error'
-                ? 'border-rose-400'
+                ? 'bg-rose-700 border-rose-300'
                 : tItem.type === 'info'
-                  ? 'border-[#3B76BF]'
-                  : 'border-[#FF5A00]'
+                  ? 'bg-[#0B1E3F] border-[#3B76BF]'
+                  : 'bg-[#0B1E3F] border-[#FF5A00]'
             } animate-fade-in`}
           >
             {tItem.type === 'error' ? (

@@ -75,8 +75,8 @@ const lines: string[] = [
 
 for (const m of state.members) {
   lines.push(
-    `INSERT INTO members (id, name, role, department, seniority, shift, initials, avatar_bg, company, unit, email, matricula, admission_date, github_url, jira_url, education, skills)` +
-      ` VALUES (${sqlStr(stableUuid(m.id))}, ${sqlStr(m.name)}, ${sqlStr(m.role)}, ${sqlStr(m.department)}, ${sqlStr(m.seniority ?? 'Pleno')}, ${sqlStr(m.shift)}, ${sqlStr(m.initials)}, ${sqlStr(m.avatarBg)}, ${sqlStr(m.company)}, ${sqlStr(m.unit)}, ${sqlStr(m.email)}, ${sqlStr(m.matricula)}, ${sqlStr(brDateToIso(m.admission))}, ${sqlStr(m.github)}, ${sqlStr(m.jira)}, ${sqlStr(m.education)}, ${sqlTextArray(m.skills)})` +
+    `INSERT INTO members (id, name, role, department, role_category, initials, avatar_bg, company, unit, email, matricula, admission_date, github_url, jira_url, education, skills)` +
+      ` VALUES (${sqlStr(stableUuid(m.id))}, ${sqlStr(m.name)}, ${sqlStr(m.role)}, ${sqlStr(m.department)}, ${sqlStr(m.roleCategory ?? 'Dev')}, ${sqlStr(m.initials)}, ${sqlStr(m.avatarBg)}, ${sqlStr(m.company)}, ${sqlStr(m.unit)}, ${sqlStr(m.email)}, ${sqlStr(m.matricula)}, ${sqlStr(brDateToIso(m.admission))}, ${sqlStr(m.github)}, ${sqlStr(m.jira)}, ${sqlStr(m.education)}, ${sqlTextArray(m.skills)})` +
       ' ON CONFLICT (email) DO NOTHING;'
   );
 }
@@ -119,11 +119,11 @@ for (const p of state.projects) {
   }
 }
 
-lines.push('', '-- 6. Férias Programadas');
-for (const v of state.vacations) {
+lines.push('', '-- 6. Eventos do Resumo Semanal do Gestor');
+for (const ev of state.weeklyEvents) {
   lines.push(
-    `INSERT INTO vacations (id, member_id, backup_member_id, start_date, end_date, status, notes)` +
-      ` VALUES (${sqlStr(stableUuid(v.id))}, ${sqlStr(stableUuid(v.memberId))}, ${v.backupMemberId ? sqlStr(stableUuid(v.backupMemberId)) : 'NULL'}, ${sqlStr(v.startDate)}, ${sqlStr(v.endDate)}, ${sqlStr(v.status)}, ${sqlStr(v.notes ?? null)})` +
+    `INSERT INTO weekly_events (id, event_date, category, impact, title, description, is_manual, group_id, project_id, member_id)` +
+      ` VALUES (${sqlStr(stableUuid(ev.id))}, ${sqlStr(ev.date)}, ${sqlStr(ev.category)}, ${sqlStr(ev.impact)}, ${sqlStr(ev.title)}, ${sqlStr(ev.description)}, ${ev.manual ? 'TRUE' : 'FALSE'}, ${ev.groupId ? sqlStr(stableUuid(ev.groupId)) : 'NULL'}, ${ev.projectId ? sqlStr(stableUuid(ev.projectId)) : 'NULL'}, ${ev.memberId ? sqlStr(stableUuid(ev.memberId)) : 'NULL'})` +
       ' ON CONFLICT (id) DO NOTHING;'
   );
 }
@@ -140,5 +140,6 @@ console.log(`- Squads: ${state.groups.length} (mínimo hackathon: 6)`);
 console.log(`- Pessoas: ${state.members.length} (mínimo hackathon: 40)`);
 console.log(`- Projetos: ${state.projects.length} (mínimo hackathon: 15)`);
 console.log(`- Sistemas: ${state.systems.length}`);
+console.log(`- Eventos do Resumo Semanal: ${state.weeklyEvents.length}`);
 console.log(`- Pessoas sem alocação (0%): ${unassigned}`);
 console.log('- Arquivos gerados: database/seed.sql e database/seed.json');

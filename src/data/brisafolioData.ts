@@ -5,12 +5,13 @@ import {
   Project,
   ProjectPriority,
   ProjectStatus,
-  Seniority,
-  Shift,
+  RoleCategory,
   SystemCategory,
+  WeeklySummaryEvent,
 } from '../types/brisafolio';
+import { getWeekBounds, toIsoDateLocal } from '../utils/brisafolio';
 
-export const BRISAFOLIO_STORAGE_KEY = 'brisafolio_homolog_v6';
+export const BRISAFOLIO_STORAGE_KEY = 'brisafolio_homolog_v7';
 
 export const SYSTEM_CATEGORIES: SystemCategory[] = [
   'Aplicativo',
@@ -29,51 +30,70 @@ export const DEPARTMENTS: Department[] = [
   'Infraestrutura',
 ];
 
-export const SHIFTS: Shift[] = ['Manhã', 'Tarde', 'Noite'];
+export const ROLE_CATEGORIES: RoleCategory[] = [
+  'PO',
+  'Dev',
+  'QA',
+  'DB',
+  'Tech Lead',
+  'Gestor',
+  'Governança',
+];
+
+export function inferRoleCategory(role?: string, department?: string): RoleCategory {
+  const r = (role ?? '').toLowerCase();
+  const d = (department ?? '').toLowerCase();
+  if (r.includes('tech lead') || r.includes('arquitet')) return 'Tech Lead';
+  if (r.includes('gestor') || r.includes('manager') || r.includes('coordenad')) return 'Gestor';
+  if (r.includes('governan') || r.includes('seguran') || r.includes('appsec') || r.includes('lgpd') || r.includes('compliance') || r.includes('infra') || r.includes('sre')) return 'Governança';
+  if (r.includes('qa') || r.includes('qualidade') || r.includes('test')) return 'QA';
+  if (r.includes('db') || r.includes('dados') || r.includes('data') || r.includes('sql') || d.includes('dados')) return 'DB';
+  if (/\bpo\b/.test(r) || r.includes('product')) return 'PO';
+  return 'Dev';
+}
 
 const FICTIONAL_EXTRA_PROFILES: {
   id: string;
   name: string;
   role: string;
   department: Department;
-  seniority: Seniority;
-  shift: Shift;
+  roleCategory: RoleCategory;
   unit: string;
   skills: string[];
   avatarBg: string;
   education: string;
 }[] = [
-  { id: 'm-sofia', name: 'Sofia Nascimento', role: 'PO', department: 'Produto & Gestão', seniority: 'Sênior', shift: 'Manhã', unit: 'Fortaleza · Sede Aldeota', skills: ['Discovery', 'Backlog', 'OKRs', 'Scrum'], avatarBg: 'bg-[#FF5A00]', education: 'UFC — Administração Digital' },
-  { id: 'm-heitor', name: 'Heitor Andrade', role: 'Dev Back-end', department: 'Desenvolvimento', seniority: 'Pleno', shift: 'Tarde', unit: 'Pereiro · Matriz', skills: ['Go', 'PostgreSQL', 'APIs REST', 'Docker'], avatarBg: 'bg-[#0B1E3F]', education: 'IFCE — Sistemas de Informação' },
-  { id: 'm-clara', name: 'Clara Monteiro', role: 'Design', department: 'Design', seniority: 'Sênior', shift: 'Manhã', unit: 'Natal · Escritório', skills: ['Figma', 'Design System', 'Acessibilidade', 'UI/UX'], avatarBg: 'bg-[#1D549B]', education: 'UFRN — Design' },
-  { id: 'm-arthur', name: 'Arthur Barbosa', role: 'QA', department: 'Desenvolvimento', seniority: 'Pleno', shift: 'Noite', unit: 'Juazeiro do Norte', skills: ['Playwright', 'Cypress', 'Postman', 'QA Ágil'], avatarBg: 'bg-[#E64D00]', education: 'IFCE — ADS' },
-  { id: 'm-valentina', name: 'Valentina Freitas', role: 'Dados', department: 'Dados & Analytics', seniority: 'Sênior', shift: 'Manhã', unit: 'Recife · Hub', skills: ['Python', 'SQL', 'dbt', 'Power BI'], avatarBg: 'bg-[#132F63]', education: 'UFPE — Estatística' },
-  { id: 'm-davi', name: 'Davi Cavalcanti', role: 'Infra / SRE', department: 'Infraestrutura', seniority: 'Especialista', shift: 'Noite', unit: 'Fortaleza · Sede Aldeota', skills: ['Kubernetes', 'Terraform', 'AWS', 'Grafana'], avatarBg: 'bg-[#2563A8]', education: 'UFC — Engenharia de Computação' },
-  { id: 'm-alice', name: 'Alice Rezende', role: 'Dev Front-end', department: 'Desenvolvimento', seniority: 'Júnior', shift: 'Manhã', unit: 'Mossoró', skills: ['React', 'TypeScript', 'Tailwind CSS', 'Git'], avatarBg: 'bg-[#FF7A2F]', education: 'UFERSA — Ciência da Computação' },
-  { id: 'm-bernardo', name: 'Bernardo Teixeira', role: 'Dev Full-stack', department: 'Desenvolvimento', seniority: 'Sênior', shift: 'Tarde', unit: 'Campina Grande', skills: ['Node.js', 'React', 'TypeScript', 'PostgreSQL'], avatarBg: 'bg-[#0B1E3F]', education: 'UFCG — Ciência da Computação' },
-  { id: 'm-laura', name: 'Laura Siqueira', role: 'PO', department: 'Produto & Gestão', seniority: 'Pleno', shift: 'Tarde', unit: 'João Pessoa', skills: ['Métricas', 'Roadmap', 'Discovery', 'SQL'], avatarBg: 'bg-[#1D549B]', education: 'UFPB — Engenharia de Produção' },
-  { id: 'm-miguel', name: 'Miguel Peixoto', role: 'Dev Mobile', department: 'Desenvolvimento', seniority: 'Pleno', shift: 'Manhã', unit: 'Maceió · Hub', skills: ['React Native', 'TypeScript', 'iOS', 'Android'], avatarBg: 'bg-[#E64D00]', education: 'UFAL — Sistemas de Informação' },
-  { id: 'm-helena', name: 'Helena Farias', role: 'Segurança AppSec', department: 'Infraestrutura', seniority: 'Especialista', shift: 'Tarde', unit: 'Fortaleza · Sede Aldeota', skills: ['LGPD', 'OWASP', 'IAM', 'Auditoria'], avatarBg: 'bg-[#0B1E3F]', education: 'UFC — Segurança da Informação' },
-  { id: 'm-samuel', name: 'Samuel Macedo', role: 'QA', department: 'Desenvolvimento', seniority: 'Júnior', shift: 'Manhã', unit: 'Pereiro · Matriz', skills: ['Testes Manuais', 'Cypress', 'Jira', 'Postman'], avatarBg: 'bg-[#2563A8]', education: 'IFCE — ADS' },
-  { id: 'm-beatriz', name: 'Beatriz Duarte', role: 'Dados', department: 'Dados & Analytics', seniority: 'Pleno', shift: 'Tarde', unit: 'Natal · Escritório', skills: ['SQL', 'Looker', 'Python', 'Modelagem'], avatarBg: 'bg-[#FF5A00]', education: 'UFRN — Ciência de Dados' },
-  { id: 'm-gustavo', name: 'Gustavo Sales', role: 'Dev Back-end', department: 'Desenvolvimento', seniority: 'Sênior', shift: 'Noite', unit: 'Recife · Hub', skills: ['Java', 'Spring Boot', 'Kafka', 'PostgreSQL'], avatarBg: 'bg-[#132F63]', education: 'UFPE — Ciência da Computação' },
-  { id: 'm-isabela', name: 'Isabela Correia', role: 'Design', department: 'Design', seniority: 'Pleno', shift: 'Tarde', unit: 'Remoto / Home Office', skills: ['UX Research', 'Figma', 'Prototipação', 'UI/UX'], avatarBg: 'bg-[#FF7A2F]', education: 'UNIFOR — Design Digital' },
-  { id: 'm-matheus', name: 'Matheus Tavares', role: 'Infra / SRE', department: 'Infraestrutura', seniority: 'Pleno', shift: 'Noite', unit: 'Mossoró', skills: ['Linux', 'CI/CD', 'Docker', 'Prometheus'], avatarBg: 'bg-[#1D549B]', education: 'UFERSA — Engenharia de Software' },
-  { id: 'm-julia', name: 'Júlia Sampaio', role: 'Dev Front-end', department: 'Desenvolvimento', seniority: 'Pleno', shift: 'Manhã', unit: 'Fortaleza · Sede Aldeota', skills: ['React', 'Next.js', 'Tailwind CSS', 'Acessibilidade'], avatarBg: 'bg-[#E64D00]', education: 'UECE — Ciência da Computação' },
-  { id: 'm-henrique', name: 'Henrique Pacheco', role: 'Tech Lead', department: 'Desenvolvimento', seniority: 'Especialista', shift: 'Tarde', unit: 'Juazeiro do Norte', skills: ['Arquitetura', 'Node.js', 'Go', 'Mentoria'], avatarBg: 'bg-[#0B1E3F]', education: 'UFC — Engenharia de Software' },
-  { id: 'm-manuela', name: 'Manuela Vasconcelos', role: 'QA', department: 'Desenvolvimento', seniority: 'Sênior', shift: 'Tarde', unit: 'Campina Grande', skills: ['Playwright', 'Performance', 'K6', 'QA Ágil'], avatarBg: 'bg-[#2563A8]', education: 'UFCG — Engenharia de Software' },
-  { id: 'm-pedro', name: 'Pedro Viana', role: 'Dados', department: 'Dados & Analytics', seniority: 'Júnior', shift: 'Manhã', unit: 'João Pessoa', skills: ['SQL', 'Power BI', 'Excel', 'Python'], avatarBg: 'bg-[#FF5A00]', education: 'UFPB — Estatística' },
-  { id: 'm-lorena', name: 'Lorena Barreto', role: 'PO', department: 'Produto & Gestão', seniority: 'Sênior', shift: 'Manhã', unit: 'Fortaleza · Sede Aldeota', skills: ['B2B', 'OKRs', 'Contratos', 'Analytics'], avatarBg: 'bg-[#132F63]', education: 'UFC — Administração' },
-  { id: 'm-caio', name: 'Caio Miranda', role: 'Dev Back-end', department: 'Desenvolvimento', seniority: 'Pleno', shift: 'Noite', unit: 'Maceió · Hub', skills: ['Node.js', 'TypeScript', 'Redis', 'PostgreSQL'], avatarBg: 'bg-[#1D549B]', education: 'UFAL — Ciência da Computação' },
-  { id: 'm-nicole', name: 'Nicole Azevedo', role: 'Design', department: 'Design', seniority: 'Júnior', shift: 'Manhã', unit: 'Remoto / Home Office', skills: ['Figma', 'UI/UX', 'Design System', 'Copy UX'], avatarBg: 'bg-[#FF7A2F]', education: 'UFRN — Design Gráfico' },
-  { id: 'm-daniel', name: 'Daniel Borges', role: 'Dev Full-stack', department: 'Desenvolvimento', seniority: 'Pleno', shift: 'Tarde', unit: 'Pereiro · Matriz', skills: ['React', 'Node.js', 'SQL', 'Testes E2E'], avatarBg: 'bg-[#E64D00]', education: 'IFCE — ADS' },
-  { id: 'm-yasmin', name: 'Yasmin Queiroz', role: 'Dados', department: 'Dados & Analytics', seniority: 'Sênior', shift: 'Tarde', unit: 'Recife · Hub', skills: ['Spark', 'Python', 'dbt', 'Governança'], avatarBg: 'bg-[#0B1E3F]', education: 'UFPE — Ciência de Dados' },
-  { id: 'm-felipe', name: 'Felipe Aguiar', role: 'Infra / SRE', department: 'Infraestrutura', seniority: 'Sênior', shift: 'Noite', unit: 'Natal · Escritório', skills: ['AWS', 'Terraform', 'Segurança', 'Kubernetes'], avatarBg: 'bg-[#2563A8]', education: 'UFRN — Engenharia de Computação' },
+  { id: 'm-sofia', name: 'Sofia Nascimento', role: 'PO', department: 'Produto & Gestão', roleCategory: 'PO', unit: 'Fortaleza · Sede Aldeota', skills: ['Discovery', 'Backlog', 'OKRs', 'Scrum'], avatarBg: 'bg-[#FF5A00]', education: 'UFC — Administração Digital' },
+  { id: 'm-heitor', name: 'Heitor Andrade', role: 'Dev Back-end', department: 'Desenvolvimento', roleCategory: 'Dev', unit: 'Pereiro · Matriz', skills: ['Go', 'PostgreSQL', 'APIs REST', 'Docker'], avatarBg: 'bg-[#0B1E3F]', education: 'IFCE — Sistemas de Informação' },
+  { id: 'm-clara', name: 'Clara Monteiro', role: 'Design', department: 'Design', roleCategory: 'Dev', unit: 'Natal · Escritório', skills: ['Figma', 'Design System', 'Acessibilidade', 'UI/UX'], avatarBg: 'bg-[#1D549B]', education: 'UFRN — Design' },
+  { id: 'm-arthur', name: 'Arthur Barbosa', role: 'QA', department: 'Desenvolvimento', roleCategory: 'QA', unit: 'Juazeiro do Norte', skills: ['Playwright', 'Cypress', 'Postman', 'QA Ágil'], avatarBg: 'bg-[#E64D00]', education: 'IFCE — ADS' },
+  { id: 'm-valentina', name: 'Valentina Freitas', role: 'Dados', department: 'Dados & Analytics', roleCategory: 'DB', unit: 'Recife · Hub', skills: ['Python', 'SQL', 'dbt', 'Power BI'], avatarBg: 'bg-[#132F63]', education: 'UFPE — Estatística' },
+  { id: 'm-davi', name: 'Davi Cavalcanti', role: 'Infra / SRE', department: 'Infraestrutura', roleCategory: 'Governança', unit: 'Fortaleza · Sede Aldeota', skills: ['Kubernetes', 'Terraform', 'AWS', 'Grafana'], avatarBg: 'bg-[#2563A8]', education: 'UFC — Engenharia de Computação' },
+  { id: 'm-alice', name: 'Alice Rezende', role: 'Dev Front-end', department: 'Desenvolvimento', roleCategory: 'Dev', unit: 'Mossoró', skills: ['React', 'TypeScript', 'Tailwind CSS', 'Git'], avatarBg: 'bg-[#FF7A2F]', education: 'UFERSA — Ciência da Computação' },
+  { id: 'm-bernardo', name: 'Bernardo Teixeira', role: 'Dev Full-stack', department: 'Desenvolvimento', roleCategory: 'Dev', unit: 'Campina Grande', skills: ['Node.js', 'React', 'TypeScript', 'PostgreSQL'], avatarBg: 'bg-[#0B1E3F]', education: 'UFCG — Ciência da Computação' },
+  { id: 'm-laura', name: 'Laura Siqueira', role: 'PO', department: 'Produto & Gestão', roleCategory: 'PO', unit: 'João Pessoa', skills: ['Métricas', 'Roadmap', 'Discovery', 'SQL'], avatarBg: 'bg-[#1D549B]', education: 'UFPB — Engenharia de Produção' },
+  { id: 'm-miguel', name: 'Miguel Peixoto', role: 'Dev Mobile', department: 'Desenvolvimento', roleCategory: 'Dev', unit: 'Maceió · Hub', skills: ['React Native', 'TypeScript', 'iOS', 'Android'], avatarBg: 'bg-[#E64D00]', education: 'UFAL — Sistemas de Informação' },
+  { id: 'm-helena', name: 'Helena Farias', role: 'Segurança AppSec', department: 'Infraestrutura', roleCategory: 'Governança', unit: 'Fortaleza · Sede Aldeota', skills: ['LGPD', 'OWASP', 'IAM', 'Auditoria'], avatarBg: 'bg-[#0B1E3F]', education: 'UFC — Segurança da Informação' },
+  { id: 'm-samuel', name: 'Samuel Macedo', role: 'QA', department: 'Desenvolvimento', roleCategory: 'QA', unit: 'Pereiro · Matriz', skills: ['Testes Manuais', 'Cypress', 'Jira', 'Postman'], avatarBg: 'bg-[#2563A8]', education: 'IFCE — ADS' },
+  { id: 'm-beatriz', name: 'Beatriz Duarte', role: 'Dados', department: 'Dados & Analytics', roleCategory: 'DB', unit: 'Natal · Escritório', skills: ['SQL', 'Looker', 'Python', 'Modelagem'], avatarBg: 'bg-[#FF5A00]', education: 'UFRN — Ciência de Dados' },
+  { id: 'm-gustavo', name: 'Gustavo Sales', role: 'Dev Back-end', department: 'Desenvolvimento', roleCategory: 'Dev', unit: 'Recife · Hub', skills: ['Java', 'Spring Boot', 'Kafka', 'PostgreSQL'], avatarBg: 'bg-[#132F63]', education: 'UFPE — Ciência da Computação' },
+  { id: 'm-isabela', name: 'Isabela Correia', role: 'Design', department: 'Design', roleCategory: 'Dev', unit: 'Remoto / Home Office', skills: ['UX Research', 'Figma', 'Prototipação', 'UI/UX'], avatarBg: 'bg-[#FF7A2F]', education: 'UNIFOR — Design Digital' },
+  { id: 'm-matheus', name: 'Matheus Tavares', role: 'Infra / SRE', department: 'Infraestrutura', roleCategory: 'Governança', unit: 'Mossoró', skills: ['Linux', 'CI/CD', 'Docker', 'Prometheus'], avatarBg: 'bg-[#1D549B]', education: 'UFERSA — Engenharia de Software' },
+  { id: 'm-julia', name: 'Júlia Sampaio', role: 'Dev Front-end', department: 'Desenvolvimento', roleCategory: 'Dev', unit: 'Fortaleza · Sede Aldeota', skills: ['React', 'Next.js', 'Tailwind CSS', 'Acessibilidade'], avatarBg: 'bg-[#E64D00]', education: 'UECE — Ciência da Computação' },
+  { id: 'm-henrique', name: 'Henrique Pacheco', role: 'Tech Lead', department: 'Desenvolvimento', roleCategory: 'Tech Lead', unit: 'Juazeiro do Norte', skills: ['Arquitetura', 'Node.js', 'Go', 'Mentoria'], avatarBg: 'bg-[#0B1E3F]', education: 'UFC — Engenharia de Software' },
+  { id: 'm-manuela', name: 'Manuela Vasconcelos', role: 'QA', department: 'Desenvolvimento', roleCategory: 'QA', unit: 'Campina Grande', skills: ['Playwright', 'Performance', 'K6', 'QA Ágil'], avatarBg: 'bg-[#2563A8]', education: 'UFCG — Engenharia de Software' },
+  { id: 'm-pedro', name: 'Pedro Viana', role: 'Dados', department: 'Dados & Analytics', roleCategory: 'DB', unit: 'João Pessoa', skills: ['SQL', 'Power BI', 'Excel', 'Python'], avatarBg: 'bg-[#FF5A00]', education: 'UFPB — Estatística' },
+  { id: 'm-lorena', name: 'Lorena Barreto', role: 'Gestora de Produto', department: 'Produto & Gestão', roleCategory: 'Gestor', unit: 'Fortaleza · Sede Aldeota', skills: ['B2B', 'OKRs', 'Contratos', 'Analytics'], avatarBg: 'bg-[#132F63]', education: 'UFC — Administração' },
+  { id: 'm-caio', name: 'Caio Miranda', role: 'Dev Back-end', department: 'Desenvolvimento', roleCategory: 'Dev', unit: 'Maceió · Hub', skills: ['Node.js', 'TypeScript', 'Redis', 'PostgreSQL'], avatarBg: 'bg-[#1D549B]', education: 'UFAL — Ciência da Computação' },
+  { id: 'm-nicole', name: 'Nicole Azevedo', role: 'Design', department: 'Design', roleCategory: 'Dev', unit: 'Remoto / Home Office', skills: ['Figma', 'UI/UX', 'Design System', 'Copy UX'], avatarBg: 'bg-[#FF7A2F]', education: 'UFRN — Design Gráfico' },
+  { id: 'm-daniel', name: 'Daniel Borges', role: 'Dev Full-stack', department: 'Desenvolvimento', roleCategory: 'Dev', unit: 'Pereiro · Matriz', skills: ['React', 'Node.js', 'SQL', 'Testes E2E'], avatarBg: 'bg-[#E64D00]', education: 'IFCE — ADS' },
+  { id: 'm-yasmin', name: 'Yasmin Queiroz', role: 'Governança de Dados', department: 'Dados & Analytics', roleCategory: 'Governança', unit: 'Recife · Hub', skills: ['Spark', 'Python', 'dbt', 'Governança'], avatarBg: 'bg-[#0B1E3F]', education: 'UFPE — Ciência de Dados' },
+  { id: 'm-felipe', name: 'Felipe Aguiar', role: 'Infra / SRE', department: 'Infraestrutura', roleCategory: 'Governança', unit: 'Natal · Escritório', skills: ['AWS', 'Terraform', 'Segurança', 'Kubernetes'], avatarBg: 'bg-[#2563A8]', education: 'UFRN — Engenharia de Computação' },
   // 4 pessoas propositalmente com 0% de alocação para demonstrar o KPI "Sem alocação"
-  { id: 'm-emilly', name: 'Emilly Soares', role: 'Dev Front-end', department: 'Desenvolvimento', seniority: 'Júnior', shift: 'Manhã', unit: 'Fortaleza · Sede Aldeota', skills: ['React', 'TypeScript', 'CSS', 'Acessibilidade'], avatarBg: 'bg-[#FF5A00]', education: 'IFCE — ADS' },
-  { id: 'm-vitor', name: 'Vítor Cunha', role: 'QA', department: 'Desenvolvimento', seniority: 'Pleno', shift: 'Tarde', unit: 'Mossoró', skills: ['Playwright', 'Postman', 'SQL', 'Automação'], avatarBg: 'bg-[#1D549B]', education: 'UFERSA — Sistemas' },
-  { id: 'm-bianca', name: 'Bianca Nery', role: 'Design', department: 'Design', seniority: 'Júnior', shift: 'Manhã', unit: 'Remoto / Home Office', skills: ['Figma', 'UI/UX', 'Pesquisa', 'Prototipação'], avatarBg: 'bg-[#132F63]', education: 'UECE — Design' },
-  { id: 'm-igor', name: 'Igor Matos', role: 'Dados', department: 'Dados & Analytics', seniority: 'Pleno', shift: 'Tarde', unit: 'Campina Grande', skills: ['Python', 'SQL', 'Power BI', 'ETL'], avatarBg: 'bg-[#E64D00]', education: 'UFCG — Ciência de Dados' },
+  { id: 'm-emilly', name: 'Emilly Soares', role: 'Dev Front-end', department: 'Desenvolvimento', roleCategory: 'Dev', unit: 'Fortaleza · Sede Aldeota', skills: ['React', 'TypeScript', 'CSS', 'Acessibilidade'], avatarBg: 'bg-[#FF5A00]', education: 'IFCE — ADS' },
+  { id: 'm-vitor', name: 'Vítor Cunha', role: 'QA', department: 'Desenvolvimento', roleCategory: 'QA', unit: 'Mossoró', skills: ['Playwright', 'Postman', 'SQL', 'Automação'], avatarBg: 'bg-[#1D549B]', education: 'UFERSA — Sistemas' },
+  { id: 'm-bianca', name: 'Bianca Nery', role: 'Design', department: 'Design', roleCategory: 'Dev', unit: 'Remoto / Home Office', skills: ['Figma', 'UI/UX', 'Pesquisa', 'Prototipação'], avatarBg: 'bg-[#132F63]', education: 'UECE — Design' },
+  { id: 'm-igor', name: 'Igor Matos', role: 'Dados', department: 'Dados & Analytics', roleCategory: 'DB', unit: 'Campina Grande', skills: ['Python', 'SQL', 'Power BI', 'ETL'], avatarBg: 'bg-[#E64D00]', education: 'UFCG — Ciência de Dados' },
 ];
 
 function buildExtraMembers(): Member[] {
@@ -92,8 +112,7 @@ function buildExtraMembers(): Member[] {
       name: p.name,
       role: p.role,
       department: p.department,
-      seniority: p.seniority,
-      shift: p.shift,
+      roleCategory: p.roleCategory,
       initials,
       avatarBg: p.avatarBg,
       company: 'Brisafólio Lab (Demo)',
@@ -316,9 +335,147 @@ function buildExtraProjects(): Project[] {
   return extras;
 }
 
+function buildSeedWeeklyEvents(): WeeklySummaryEvent[] {
+  const dayInWeek = (weekOffset: number, dayIndex: number): string => {
+    const { start } = getWeekBounds(weekOffset);
+    const d = new Date(start);
+    d.setDate(start.getDate() + Math.min(Math.max(dayIndex, 0), 6));
+    return toIsoDateLocal(d);
+  };
+  const ts = (isoDate: string, hour: string) => `${isoDate}T${hour}:00.000Z`;
+
+  return [
+    // Esta semana (offset 0)
+    {
+      id: 'wk-1',
+      date: dayInWeek(0, 2),
+      timestamp: ts(dayInWeek(0, 2), '14:20'),
+      category: 'Alocação',
+      title: 'Reforço de capacidade no Pix Recorrente',
+      description: 'Realocação de 20% da dedicação de Lucas Almeida para acelerar a validação de cobranças recorrentes sem ultrapassar 100%.',
+      memberId: 'm-lucas',
+      projectId: 'prj-pix-recorrente',
+      groupId: 'grp-core',
+      impact: 'Positivo',
+    },
+    {
+      id: 'wk-2',
+      date: dayInWeek(0, 2),
+      timestamp: ts(dayInWeek(0, 2), '11:05'),
+      category: 'Risco',
+      title: 'Gargalo de capacidade identificado em squads críticas',
+      description: 'Integrantes com alocação em 100% foram sinalizados no painel executivo; recomenda-se acionar pessoas livres (0%) nas próximas sprints.',
+      groupId: 'grp-b2b',
+      impact: 'Atenção',
+    },
+    {
+      id: 'wk-3',
+      date: dayInWeek(0, 1),
+      timestamp: ts(dayInWeek(0, 1), '16:40'),
+      category: 'Projeto',
+      title: 'Automação de Alertas de SLA concluída',
+      description: 'Projeto entregue com 100% de execução, reduzindo tempo de triagem na operação diária.',
+      projectId: 'prj-alertas-sla',
+      groupId: 'grp-operacoes',
+      impact: 'Positivo',
+    },
+    {
+      id: 'wk-4',
+      date: dayInWeek(0, 1),
+      timestamp: ts(dayInWeek(0, 1), '10:15'),
+      category: 'Sistema',
+      title: 'Gateway Pix atualizado para homologação final',
+      description: 'Monitoramento e testes de carga validados com o time de plataforma antes da virada prevista.',
+      groupId: 'grp-core',
+      impact: 'Neutro',
+    },
+    {
+      id: 'wk-5',
+      date: dayInWeek(0, 0),
+      timestamp: ts(dayInWeek(0, 0), '09:30'),
+      category: 'Pessoa',
+      title: '4 pessoas disponíveis (0%) prontas para alocação',
+      description: 'Banco de talentos fictício revisado no início da semana para apoiar iniciativas de maior prioridade.',
+      impact: 'Neutro',
+    },
+    {
+      id: 'wk-6',
+      date: dayInWeek(0, 0),
+      timestamp: ts(dayInWeek(0, 0), '08:45'),
+      category: 'Task',
+      title: 'Checklist de integrações revisado na Central do Gestor',
+      description: 'Tasks prioritárias da sprint tiveram responsáveis e prioridades atualizadas.',
+      projectId: 'prj-portal-b2b',
+      groupId: 'grp-b2b',
+      impact: 'Positivo',
+    },
+    // Semana passada (offset -1)
+    {
+      id: 'wk-7',
+      date: dayInWeek(-1, 4),
+      timestamp: ts(dayInWeek(-1, 4), '17:10'),
+      category: 'Squad',
+      title: 'Squad Segurança & Compliance marcada como Pausada',
+      description: 'Priorização trimestral pausou temporariamente a frente para concentrar esforços nas entregas B2B.',
+      groupId: 'grp-seguranca',
+      impact: 'Atenção',
+    },
+    {
+      id: 'wk-8',
+      date: dayInWeek(-1, 3),
+      timestamp: ts(dayInWeek(-1, 3), '15:00'),
+      category: 'Projeto',
+      title: 'Portal B2B atingiu 55% de progresso',
+      description: 'Integração com assinatura digital e CRM B2B avançou dentro da janela planejada.',
+      projectId: 'prj-portal-b2b',
+      groupId: 'grp-b2b',
+      impact: 'Positivo',
+    },
+    {
+      id: 'wk-9',
+      date: dayInWeek(-1, 2),
+      timestamp: ts(dayInWeek(-1, 2), '13:30'),
+      category: 'Alocação',
+      title: 'Balanceamento de carga no time de Design',
+      description: 'Distribuição revisada entre Canais Digitais e Expansão B2B mantendo o teto rígido de 100%.',
+      memberId: 'm-fernanda',
+      groupId: 'grp-canais',
+      impact: 'Positivo',
+    },
+    {
+      id: 'wk-10',
+      date: dayInWeek(-1, 0),
+      timestamp: ts(dayInWeek(-1, 0), '10:00'),
+      category: 'Pessoa',
+      title: 'Reunião semanal de alinhamento de papéis',
+      description: 'Revisão das competências e cargos cadastrados no diretório de integrantes.',
+      impact: 'Neutro',
+    },
+    // Há 2 semanas (offset -2)
+    {
+      id: 'wk-11',
+      date: dayInWeek(-2, 4),
+      timestamp: ts(dayInWeek(-2, 4), '16:15'),
+      category: 'Sistema',
+      title: 'Catálogo de sistemas consolidado com 21 plataformas',
+      description: 'Todos os links diretos foram vinculados às squads responsáveis.',
+      impact: 'Positivo',
+    },
+    {
+      id: 'wk-12',
+      date: dayInWeek(-2, 2),
+      timestamp: ts(dayInWeek(-2, 2), '11:20'),
+      category: 'Squad',
+      title: 'Kickoff do ciclo de portfólio de squads',
+      description: 'Base estruturada com 6 squads, 42 pessoas e 16 projetos fictícios para acompanhamento executivo.',
+      impact: 'Positivo',
+    },
+  ];
+}
+
 export const createHomologState = (): BrisafolioState => {
   const base: BrisafolioState = {
-    version: 6,
+    version: 7,
     environmentLabel: 'Homologação · Dados Fictícios',
     updatedAt: new Date().toISOString(),
     groups: [
@@ -574,8 +731,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Mariana Albuquerque',
         role: 'PO · Product Manager',
         department: 'Produto & Gestão',
-        seniority: 'Sênior',
-        shift: 'Manhã',
+        roleCategory: 'PO',
         initials: 'MA',
         avatarBg: 'bg-[#FF5A00]',
         company: 'Brisafólio Lab (Demo)',
@@ -601,8 +757,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Rafael Mendes',
         role: 'Tech Lead Back-end',
         department: 'Desenvolvimento',
-        seniority: 'Especialista',
-        shift: 'Tarde',
+        roleCategory: 'Tech Lead',
         initials: 'RM',
         avatarBg: 'bg-[#0B1E3F]',
         company: 'Brisafólio Lab (Demo)',
@@ -627,8 +782,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Fernanda Costa',
         role: 'Design · Product Designer',
         department: 'Design',
-        seniority: 'Sênior',
-        shift: 'Manhã',
+        roleCategory: 'Dev',
         initials: 'FC',
         avatarBg: 'bg-[#1D549B]',
         company: 'Brisafólio Lab (Demo)',
@@ -653,8 +807,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Lucas Ferreira',
         role: 'Dev Front-end',
         department: 'Desenvolvimento',
-        seniority: 'Pleno',
-        shift: 'Tarde',
+        roleCategory: 'Dev',
         initials: 'LF',
         avatarBg: 'bg-[#E64D00]',
         company: 'Brisafólio Lab (Demo)',
@@ -679,8 +832,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Bruno Carvalho',
         role: 'Infra / SRE',
         department: 'Infraestrutura',
-        seniority: 'Especialista',
-        shift: 'Noite',
+        roleCategory: 'Tech Lead',
         initials: 'BC',
         avatarBg: 'bg-[#132F63]',
         company: 'Brisafólio Lab (Demo)',
@@ -705,8 +857,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Larissa Lima',
         role: 'Dados · Engenheira de Dados',
         department: 'Dados & Analytics',
-        seniority: 'Pleno',
-        shift: 'Manhã',
+        roleCategory: 'DB',
         initials: 'LL',
         avatarBg: 'bg-[#FF7A2F]',
         company: 'Brisafólio Lab (Demo)',
@@ -731,8 +882,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Camila Oliveira',
         role: 'PO · Product Manager B2B',
         department: 'Produto & Gestão',
-        seniority: 'Sênior',
-        shift: 'Tarde',
+        roleCategory: 'Gestor',
         initials: 'CO',
         avatarBg: 'bg-[#2563A8]',
         company: 'Brisafólio Lab (Demo)',
@@ -757,8 +907,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Diego Martins',
         role: 'Dev Full-stack',
         department: 'Desenvolvimento',
-        seniority: 'Sênior',
-        shift: 'Noite',
+        roleCategory: 'Dev',
         initials: 'DM',
         avatarBg: 'bg-[#1D549B]',
         company: 'Brisafólio Lab (Demo)',
@@ -783,8 +932,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Gabriel Souza',
         role: 'Dados · Automação',
         department: 'Dados & Analytics',
-        seniority: 'Especialista',
-        shift: 'Tarde',
+        roleCategory: 'Gestor',
         initials: 'GS',
         avatarBg: 'bg-[#0B1E3F]',
         company: 'Brisafólio Lab (Demo)',
@@ -809,8 +957,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Patrícia Gomes',
         role: 'QA · Analista de Qualidade',
         department: 'Desenvolvimento',
-        seniority: 'Sênior',
-        shift: 'Manhã',
+        roleCategory: 'QA',
         initials: 'PG',
         avatarBg: 'bg-[#FF5A00]',
         company: 'Brisafólio Lab (Demo)',
@@ -835,8 +982,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Thiago Nogueira',
         role: 'Dev Mobile',
         department: 'Desenvolvimento',
-        seniority: 'Pleno',
-        shift: 'Noite',
+        roleCategory: 'Dev',
         initials: 'TN',
         avatarBg: 'bg-[#E64D00]',
         company: 'Brisafólio Lab (Demo)',
@@ -861,8 +1007,7 @@ export const createHomologState = (): BrisafolioState => {
         name: 'Amanda Ribeiro',
         role: 'Design · Product Designer',
         department: 'Design',
-        seniority: 'Júnior',
-        shift: 'Tarde',
+        roleCategory: 'Dev',
         initials: 'AR',
         avatarBg: 'bg-[#2563A8]',
         company: 'Brisafólio Lab (Demo)',
@@ -1002,7 +1147,7 @@ export const createHomologState = (): BrisafolioState => {
       {
         id: 'prj-alertas-sla',
         title: 'Automação de Alertas de SLA',
-        description: 'Notificações proativas para os turnos operacionais com priorização automática de incidentes.',
+        description: 'Notificações proativas para as equipes de operação com priorização automática de incidentes.',
         logo: 'svg:zap',
         groupId: 'grp-operacoes',
         status: 'Concluído',
@@ -1019,62 +1164,7 @@ export const createHomologState = (): BrisafolioState => {
       },
       ...buildExtraProjects(),
     ],
-    vacations: [
-      {
-        id: 'vac-1',
-        memberId: 'm-mariana',
-        startDate: '2027-01-11',
-        endDate: '2027-01-25',
-        backupMemberId: 'm-camila',
-        status: 'Confirmada',
-        notes: 'Passagem de bastão agendada com o grupo Canais Digitais.',
-      },
-      {
-        id: 'vac-2',
-        memberId: 'm-lucas',
-        startDate: '2027-01-18',
-        endDate: '2027-02-01',
-        backupMemberId: 'm-diego',
-        status: 'Confirmada',
-        notes: 'Entregas de front-end priorizadas para a sprint anterior.',
-      },
-      {
-        id: 'vac-3',
-        memberId: 'm-bruno',
-        startDate: '2027-02-08',
-        endDate: '2027-02-22',
-        backupMemberId: 'm-rafael',
-        status: 'Em aprovação',
-        notes: 'Acompanhamento de infraestrutura mantido com escala de plantão.',
-      },
-      {
-        id: 'vac-4',
-        memberId: 'm-fernanda',
-        startDate: '2027-02-15',
-        endDate: '2027-03-01',
-        backupMemberId: 'm-amanda',
-        status: 'Confirmada',
-        notes: 'Biblioteca de componentes revisada antes do período.',
-      },
-      {
-        id: 'vac-5',
-        memberId: 'm-patricia',
-        startDate: '2027-03-08',
-        endDate: '2027-03-22',
-        backupMemberId: 'm-lucas',
-        status: 'Em aprovação',
-        notes: 'Suíte automatizada cobrirá regressão durante o recesso.',
-      },
-      {
-        id: 'vac-6',
-        memberId: 'm-gabriel',
-        startDate: '2027-04-05',
-        endDate: '2027-04-19',
-        backupMemberId: 'm-larissa',
-        status: 'Confirmada',
-        notes: 'Monitoramento dos fluxos automáticos transferido para Dados.',
-      },
-    ],
+    weeklyEvents: buildSeedWeeklyEvents(),
   };
   return base;
 };

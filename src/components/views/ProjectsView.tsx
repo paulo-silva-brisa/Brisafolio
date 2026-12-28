@@ -416,24 +416,26 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => onEditProject(p)}
-                          aria-label={`Editar ${p.title}`}
-                          className="w-8 h-8 rounded-xl text-slate-400 hover:text-[#0B1E3F] hover:bg-[#F4F7FC] flex items-center justify-center transition-colors"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDeleteProject(p.id)}
-                          aria-label={`Excluir ${p.title}`}
-                          className="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      {managerMode && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => onEditProject(p)}
+                            aria-label={`Editar ${p.title}`}
+                            className="w-8 h-8 rounded-xl text-slate-400 hover:text-[#0B1E3F] hover:bg-[#F4F7FC] flex items-center justify-center transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteProject(p.id)}
+                            aria-label={`Excluir ${p.title}`}
+                            className="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                     <p className="text-sm text-slate-600 leading-relaxed mb-4">{p.description}</p>
@@ -569,7 +571,9 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#DCE5F2] text-[10px] font-semibold text-[#0B1E3F]"
                               >
                                 {mem.name.split(' ')[0]} ·{' '}
-                                <span className="text-slate-500">{mem.role.split(' ')[0]}</span>
+                                <span className="text-[#1D549B] font-bold">
+                                  {mem.roleCategory ?? mem.role.split(' ')[0]}
+                                </span>
                                 <span className="font-mono font-bold text-[#E64D00]">{a.pct}%</span>
                               </span>
                             );

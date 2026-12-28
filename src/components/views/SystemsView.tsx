@@ -99,14 +99,16 @@ export const SystemsView: React.FC<SystemsViewProps> = ({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onNewSystem}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-[#FF5A00] to-[#E64D00] hover:brightness-105 text-white text-sm font-bold shadow-[0_10px_24px_-6px_rgba(255,90,0,0.45)] transition-all shrink-0"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            {t('systems.newSystem')}
-          </button>
+          {managerMode && (
+            <button
+              type="button"
+              onClick={onNewSystem}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-[#FF5A00] to-[#E64D00] hover:brightness-105 text-white text-sm font-bold shadow-[0_10px_24px_-6px_rgba(255,90,0,0.45)] transition-all shrink-0"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t('systems.newSystem')}
+            </button>
+          )}
         </div>
       </div>
 
@@ -224,24 +226,26 @@ export const SystemsView: React.FC<SystemsViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => onEditSystem(sys)}
-                          aria-label={`Editar ${sys.name}`}
-                          className="w-8 h-8 rounded-xl text-slate-400 hover:text-[#0B1E3F] hover:bg-[#FFF3EB] flex items-center justify-center transition-colors"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDeleteSystem(sys.id)}
-                          aria-label={`Excluir ${sys.name}`}
-                          className="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      {managerMode && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => onEditSystem(sys)}
+                            aria-label={`Editar ${sys.name}`}
+                            className="w-8 h-8 rounded-xl text-slate-400 hover:text-[#0B1E3F] hover:bg-[#FFF3EB] flex items-center justify-center transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteSystem(sys.id)}
+                            aria-label={`Excluir ${sys.name}`}
+                            className="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                     <p className="text-xs text-slate-600 leading-relaxed">{sys.description}</p>
@@ -280,7 +284,7 @@ export const SystemsView: React.FC<SystemsViewProps> = ({
                         href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[#FFF3EB] hover:bg-[#FF5A00] text-[#E64D00] hover:text-white border border-[#FFD9C2] text-xs font-bold transition-all group"
+                        className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[#FFF3EB] hover:bg-[#FF5A00] text-[#E64D00] hover:text-white border border-[#FFD9C2] hover:border-[#FF5A00] text-xs font-bold transition-all group"
                       >
                         <span className="truncate flex items-center gap-1.5">
                           <Globe className="w-3.5 h-3.5 shrink-0" />
@@ -321,7 +325,7 @@ export const SystemsView: React.FC<SystemsViewProps> = ({
                               key={pr.id}
                               type="button"
                               onClick={() => onOpenProjectSearch(pr.title)}
-                              className="w-full flex items-center justify-between gap-2 text-left bg-[#F8FAFC] hover:bg-[#FFF3EB] border border-[#E6ECF5] rounded-2xl px-3 py-1.5 transition-colors"
+                              className="w-full flex items-center justify-between gap-2 text-left bg-[#F8FAFC] hover:bg-[#FFF3EB] border border-[#E6ECF5] hover:border-[#FF5A00]/60 rounded-2xl px-3 py-1.5 transition-colors group"
                             >
                               <div className="flex items-center gap-2 min-w-0">
                                 <ProjectLogoBadge
@@ -330,7 +334,7 @@ export const SystemsView: React.FC<SystemsViewProps> = ({
                                   tags={pr.tags}
                                   size="xs"
                                 />
-                                <span className="text-xs font-semibold text-[#0B1E3F] truncate">
+                                <span className="text-xs font-semibold text-[#0B1E3F] group-hover:text-[#E64D00] truncate transition-colors">
                                   {pr.title}
                                 </span>
                               </div>

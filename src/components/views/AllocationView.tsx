@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { CalendarDays, Search, SlidersHorizontal } from 'lucide-react';
-import { BrisafolioState, Shift } from '../../types/brisafolio';
+import { Search, SlidersHorizontal } from 'lucide-react';
+import { BrisafolioState, RoleCategory } from '../../types/brisafolio';
+import { ROLE_CATEGORIES } from '../../data/brisafolioData';
 import {
   formatShortDayMonth,
   getDeadlineInfo,
-  getMemberNextVacation,
   getMemberProjects,
   getMemberTotalAllocation,
   getStatusStyle,
@@ -24,20 +24,22 @@ export const AllocationView: React.FC<AllocationViewProps> = ({
   onOpenMemberProfile,
 }) => {
   const [search, setSearch] = useState('');
-  const [shiftFilter, setShiftFilter] = useState<'Todos' | Shift>('Todos');
+  const [roleCategoryFilter, setRoleCategoryFilter] = useState<'Todos' | RoleCategory>('Todos');
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
     return state.members.filter((m) => {
-      const matchShift = shiftFilter === 'Todos' || m.shift === shiftFilter;
+      const matchRoleCategory =
+        roleCategoryFilter === 'Todos' || (m.roleCategory ?? 'Dev') === roleCategoryFilter;
       const matchSearch =
         !q ||
         m.name.toLowerCase().includes(q) ||
         m.role.toLowerCase().includes(q) ||
+        (m.roleCategory ?? '').toLowerCase().includes(q) ||
         m.skills.some((sk) => sk.toLowerCase().includes(q));
-      return matchShift && matchSearch;
+      return matchRoleCategory && matchSearch;
     });
-  }, [state.members, shiftFilter, search]);
+  }, [state.members, roleCategoryFilter, search]);
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -55,19 +57,19 @@ export const AllocationView: React.FC<AllocationViewProps> = ({
             />
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#F4F7FC] p-1.5 rounded-2xl border border-[#DCE5F2]">
-            {(['Todos', 'Manhã', 'Tarde', 'Noite'] as const).map((sh) => (
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#F4F7FC] p-1.5 rounded-2xl border border-[#DCE5F2]">
+            {(['Todos', ...ROLE_CATEGORIES] as const).map((cat) => (
               <button
-                key={sh}
+                key={cat}
                 type="button"
-                onClick={() => setShiftFilter(sh)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                  shiftFilter === sh
+                onClick={() => setRoleCategoryFilter(cat)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  roleCategoryFilter === cat
                     ? 'bg-[#FF5A00] text-white shadow-sm'
                     : 'text-[#0B1E3F] hover:bg-white'
                 }`}
               >
-                {sh}
+                {cat}
               </button>
             ))}
           </div>
@@ -92,7 +94,6 @@ export const AllocationView: React.FC<AllocationViewProps> = ({
             const free = Math.max(0, 100 - total);
             const st = getStatusStyle(total);
             const memberProjs = getMemberProjects(state.projects, m.id);
-            const nextVac = getMemberNextVacation(state.vacations, m.id);
 
             return (
               <article
@@ -115,7 +116,7 @@ export const AllocationView: React.FC<AllocationViewProps> = ({
                           {m.name}
                         </h3>
                         <p className="text-xs text-slate-500 truncate">
-                          {m.role} · {m.shift}
+                          {m.role} · {m.roleCategory ?? 'Dev'}
                         </p>
                       </div>
                     </button>
@@ -141,17 +142,6 @@ export const AllocationView: React.FC<AllocationViewProps> = ({
                       />
                     </div>
                   </div>
-
-                  {/* Vacation notice if scheduled */}
-                  {nextVac && (
-                    <div className="mb-3 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#EEF4FC] border border-[#C9DCF3] text-[11px] font-semibold text-[#1D549B]">
-                      <CalendarDays className="w-3.5 h-3.5 shrink-0" />
-                      <span>
-                        Férias: {formatShortDayMonth(nextVac.startDate)} –{' '}
-                        {formatShortDayMonth(nextVac.endDate)}
-                      </span>
-                    </div>
-                  )}
 
                   {/* Projects list */}
                   <div className="space-y-1.5">

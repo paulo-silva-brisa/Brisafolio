@@ -31,13 +31,11 @@ import {
   BrisafolioState,
   Department,
   ProjectStatus,
-  Shift,
+  RoleCategory,
 } from '../../types/brisafolio';
-import { DEPARTMENTS } from '../../data/brisafolioData';
+import { DEPARTMENTS, ROLE_CATEGORIES } from '../../data/brisafolioData';
 import {
-  formatShortDayMonth,
   getDeadlineInfo,
-  getMemberNextVacation,
   getMemberProjects,
   getMemberTotalAllocation,
   getStatusStyle,
@@ -84,10 +82,10 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
   onManageAllocation,
   onNotify,
 }) => {
-  const { t, tShift, tProjectStatus } = usePreferences();
+  const { t, tProjectStatus } = usePreferences();
   const [groupFilter, setGroupFilter] = useState<'all' | string>('all');
   const [deptFilter, setDeptFilter] = useState<'all' | Department>('all');
-  const [shiftFilter, setShiftFilter] = useState<'all' | Shift>('all');
+  const [roleCategoryFilter, setRoleCategoryFilter] = useState<'all' | RoleCategory>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | ProjectStatus>('all');
   const [capacityFilter, setCapacityFilter] = useState<CapacityFilter>('all');
   const [sortKey, setSortKey] = useState<SortKey>('pct-desc');
@@ -95,13 +93,13 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
   const hasActiveFilters =
     groupFilter !== 'all' ||
     deptFilter !== 'all' ||
-    shiftFilter !== 'all' ||
+    roleCategoryFilter !== 'all' ||
     statusFilter !== 'all';
 
   const resetFilters = () => {
     setGroupFilter('all');
     setDeptFilter('all');
-    setShiftFilter('all');
+    setRoleCategoryFilter('all');
     setStatusFilter('all');
     setCapacityFilter('all');
   };
@@ -134,10 +132,10 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
     return state.members.filter((m) => {
       if (memberIdsInGroup && !memberIdsInGroup.has(m.id)) return false;
       if (deptFilter !== 'all' && m.department !== deptFilter) return false;
-      if (shiftFilter !== 'all' && m.shift !== shiftFilter) return false;
+      if (roleCategoryFilter !== 'all' && (m.roleCategory ?? 'Dev') !== roleCategoryFilter) return false;
       return true;
     });
-  }, [state.members, state.groups, state.projects, groupFilter, deptFilter, shiftFilter]);
+  }, [state.members, state.groups, state.projects, groupFilter, deptFilter, roleCategoryFilter]);
 
   /* -------------------- Dynamic KPIs -------------------- */
   const kpis = useMemo(() => {
@@ -219,7 +217,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
   const deptChartData = useMemo(() => {
     return DEPARTMENTS.map((dept) => {
       const members = state.members.filter(
-        (m) => m.department === dept && (shiftFilter === 'all' || m.shift === shiftFilter)
+        (m) => m.department === dept && (roleCategoryFilter === 'all' || (m.roleCategory ?? 'Dev') === roleCategoryFilter)
       );
       const avg =
         members.length > 0
@@ -245,7 +243,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
         pessoas: members.length,
       };
     }).filter((d) => d.pessoas > 0);
-  }, [state.members, state.projects, shiftFilter]);
+  }, [state.members, state.projects, roleCategoryFilter]);
 
   const projectProgressData = useMemo(() => {
     return [...filteredProjects]
@@ -269,7 +267,6 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
     const rows = filteredMembers.map((m) => {
       const totalPct = getMemberTotalAllocation(state.projects, m.id);
       const projList = getMemberProjects(state.projects, m.id);
-      const nextVac = getMemberNextVacation(state.vacations, m.id);
       const groupNames = Array.from(
         new Set(
           [
@@ -286,7 +283,6 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
         freePct: Math.max(0, 100 - totalPct),
         projectCount: projList.length,
         groupNames,
-        nextVac,
       };
     });
 
@@ -306,7 +302,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
     });
 
     return filtered;
-  }, [filteredMembers, state.projects, state.groups, state.vacations, capacityFilter, sortKey]);
+  }, [filteredMembers, state.projects, state.groups, capacityFilter, sortKey]);
 
   /* -------------------- Real CSV Export -------------------- */
   const handleExportCsv = () => {
@@ -314,7 +310,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
       'Nome',
       'Cargo',
       'Area',
-      'Turno',
+      'Categoria',
       'Alocacao (%)',
       'Saldo Livre (%)',
       'Projetos',
@@ -328,7 +324,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
           r.member.name,
           r.member.role,
           r.member.department,
-          r.member.shift,
+          r.member.roleCategory ?? 'Dev',
           r.totalPct,
           r.freePct,
           r.projectCount,
@@ -432,15 +428,17 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
             </select>
 
             <select
-              value={shiftFilter}
-              onChange={(e) => setShiftFilter(e.target.value as 'all' | Shift)}
-              aria-label={t('ana.shift')}
+              value={roleCategoryFilter}
+              onChange={(e) => setRoleCategoryFilter(e.target.value as 'all' | RoleCategory)}
+              aria-label={t('ana.roleCategory')}
               className="px-3.5 py-2.5 rounded-2xl bg-[#F4F8FE] border border-[#C9DCF3] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#1D549B]"
             >
-              <option value="all">{t('ana.allShifts')}</option>
-              <option value="Manhã">{tShift('Manhã')}</option>
-              <option value="Tarde">{tShift('Tarde')}</option>
-              <option value="Noite">{tShift('Noite')}</option>
+              <option value="all">{t('ana.allRoleCategories')}</option>
+              {ROLE_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
             </select>
 
             <select
@@ -561,7 +559,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
                 {t('ana.chartMemberTitle')}
               </h3>
               <p className="text-xs text-slate-500">
-                Clique em qualquer barra para abrir o perfil da pessoa.
+                Clique em qualquer barra ou no nome da pessoa para abrir o perfil.
               </p>
             </div>
             <div className="flex items-center gap-3 text-[11px] font-bold">
@@ -595,13 +593,51 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
                     <CartesianGrid strokeDasharray="3 3" stroke="#E8EFF9" vertical={false} />
                     <XAxis
                       dataKey="shortName"
-                      tick={{ fontSize: 10, fill: '#475569', fontWeight: 600 }}
                       axisLine={false}
                       tickLine={false}
                       interval={0}
-                      angle={-35}
-                      textAnchor="end"
-                      height={48}
+                      height={54}
+                      tick={(tickProps) => {
+                        const x = Number(tickProps.x ?? 0);
+                        const y = Number(tickProps.y ?? 0);
+                        const idx = typeof tickProps.index === 'number' ? tickProps.index : -1;
+                        const label = String(tickProps.payload?.value ?? '');
+                        const entry =
+                          (idx >= 0 ? memberChartData[idx] : undefined) ??
+                          memberChartData.find((item) => item.shortName === label);
+                        if (!entry) return <g />;
+
+                        return (
+                          <g
+                            transform={`translate(${x},${y})`}
+                            className="chart-member-tick cursor-pointer focus:outline-none"
+                            role="link"
+                            tabIndex={0}
+                            aria-label={`Abrir perfil de ${entry.fullName}`}
+                            onClick={() => onOpenMemberProfile(entry.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                onOpenMemberProfile(entry.id);
+                              }
+                            }}
+                          >
+                            <title>{`Abrir perfil de ${entry.fullName} (${entry.pct}%)`}</title>
+                            <text
+                              x={0}
+                              y={0}
+                              dy={12}
+                              textAnchor="end"
+                              transform="rotate(-35)"
+                              className="chart-member-tick-label"
+                              fontSize={10.5}
+                              fontWeight={600}
+                            >
+                              {label}
+                            </text>
+                          </g>
+                        );
+                      }}
                     />
                     <YAxis
                       domain={[0, 110]}
@@ -1015,19 +1051,18 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
                 <th className="px-4 py-3">Alocação</th>
                 <th className="px-4 py-3">Saldo livre</th>
                 <th className="px-4 py-3">Projetos</th>
-                <th className="px-4 py-3">Próx. férias</th>
                 <th className="px-5 py-3 text-right">Ação</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EEF2F8] text-xs">
               {tableRows.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-10 text-center text-slate-400">
+                  <td colSpan={6} className="px-5 py-10 text-center text-slate-400">
                     Nenhum integrante encontrado com os filtros selecionados.
                   </td>
                 </tr>
               ) : (
-                tableRows.map(({ member, totalPct, freePct, projectCount, groupNames, nextVac }) => {
+                tableRows.map(({ member, totalPct, freePct, projectCount, groupNames }) => {
                   const rowSt = getStatusStyle(totalPct);
                   return (
                     <tr
@@ -1049,7 +1084,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
                               {member.name}
                             </p>
                             <p className="text-[11px] text-slate-500 truncate">
-                              {member.department} · {tShift(member.shift)}
+                              {member.department} · {member.roleCategory ?? 'Dev'}
                             </p>
                           </div>
                         </button>
@@ -1083,11 +1118,6 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
                       </td>
                       <td className="px-4 py-3.5 font-bold text-[#0B1E3F] tabular-nums">
                         {projectCount}
-                      </td>
-                      <td className="px-4 py-3.5 text-slate-500 whitespace-nowrap">
-                        {nextVac
-                          ? `${formatShortDayMonth(nextVac.startDate)} – ${formatShortDayMonth(nextVac.endDate)}`
-                          : '—'}
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <button

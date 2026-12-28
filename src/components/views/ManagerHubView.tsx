@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeftRight,
   CheckCircle2,
   Circle,
@@ -70,6 +71,40 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
   const [taskProjectId, setTaskProjectId] = useState(state.projects[0]?.id ?? '');
   const [taskAssigneeId, setTaskAssigneeId] = useState(state.members[0]?.id ?? '');
   const [taskPriority, setTaskPriority] = useState<'Alta' | 'Média' | 'Baixa'>('Média');
+  const [capacityFilter, setCapacityFilter] = useState<'all' | 'full' | 'high' | 'free'>('all');
+
+  const overAllocated = useMemo(() => {
+    return state.members
+      .map((m) => ({
+        member: m,
+        total: getMemberTotalAllocation(state.projects, m.id),
+      }))
+      .filter((x) => x.total > MAX_ALLOCATION)
+      .sort((a, b) => b.total - a.total);
+  }, [state.members, state.projects]);
+
+  const capacityCounts = useMemo(() => {
+    let full = 0;
+    let high = 0;
+    let free = 0;
+    state.members.forEach((m) => {
+      const total = getMemberTotalAllocation(state.projects, m.id);
+      if (total >= MAX_ALLOCATION) full += 1;
+      else if (total >= 70) high += 1;
+      else if (total === 0) free += 1;
+    });
+    return { full, high, free };
+  }, [state.members, state.projects]);
+
+  const filteredMembers = useMemo(() => {
+    return state.members.filter((m) => {
+      const total = getMemberTotalAllocation(state.projects, m.id);
+      if (capacityFilter === 'full') return total >= MAX_ALLOCATION;
+      if (capacityFilter === 'high') return total >= 70 && total < MAX_ALLOCATION;
+      if (capacityFilter === 'free') return total === 0;
+      return true;
+    });
+  }, [state.members, state.projects, capacityFilter]);
 
   const allTasks = useMemo(() => {
     const list: { project: Project; task: ProjectTask }[] = [];
@@ -185,43 +220,104 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
         </div>
       </div>
 
-      {/* 1. Planilha Rápida (Pessoa × Projeto) + Papéis + Capacidade Total do Projeto */}
-      <section className="bg-white rounded-[28px] border border-[#E2E8F2] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-[#EEF2F8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="font-display text-lg font-bold text-[#0B1E3F] flex items-center gap-2">
-              <Table2 className="w-4 h-4 text-[#1D549B]" aria-hidden="true" />
-              Planilha rápida de alocação (Papéis × Projetos × Capacidade total)
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Edite diretamente os percentuais de dedicação. O sistema bloqueia qualquer soma acima
-              de 100%.
+      {/* Alerta explícito se algum integrante estiver acima de 100% */}
+      {overAllocated.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-3xl bg-rose-50 border border-rose-300 p-4 sm:p-5 flex items-start gap-3 text-rose-800 shadow-sm"
+        >
+          <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="space-y-1 text-xs">
+            <p className="font-bold text-sm text-rose-800">
+              Atenção: {overAllocated.length}{' '}
+              {overAllocated.length === 1 ? 'integrante excede' : 'integrantes excedem'} o limite
+              de 100%
+            </p>
+            <p className="text-rose-700 leading-relaxed">
+              {overAllocated
+                .map(
+                  (item) =>
+                    `${item.member.name} (${item.total}% · +${item.total - MAX_ALLOCATION}%)`
+                )
+                .join(' · ')}
             </p>
           </div>
-          {!managerMode && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold shrink-0">
-              <Lock className="w-3.5 h-3.5" /> Modo consulta
-            </span>
-          )}
+        </div>
+      )}
+
+      {/* 1. Planilha Rápida (Pessoa × Projeto) + Papéis + Capacidade Total do Projeto */}
+      <section className="bg-white rounded-[28px] border border-[#E2E8F2] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-[#EEF2F8] space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-display text-lg font-bold text-[#0B1E3F] flex items-center gap-2">
+                <Table2 className="w-4 h-4 text-[#1D549B]" aria-hidden="true" />
+                Planilha rápida de alocação (Papéis × Projetos × Capacidade total)
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Edite diretamente os percentuais de dedicação. O sistema bloqueia qualquer soma acima
+                de 100%.
+              </p>
+            </div>
+            {!managerMode && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold shrink-0">
+                <Lock className="w-3.5 h-3.5" /> Modo consulta
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-[11px] font-bold text-slate-500 mr-1">Gargalos de gente:</span>
+            {(
+              [
+                { key: 'all', label: `Todos (${state.members.length})` },
+                { key: 'full', label: `No limite 100% (${capacityCounts.full})` },
+                { key: 'high', label: `Atenção 70–99% (${capacityCounts.high})` },
+                { key: 'free', label: `Sem alocação (${capacityCounts.free})` },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setCapacityFilter(opt.key)}
+                className={`px-3 py-1 rounded-full font-bold transition-colors ${
+                  capacityFilter === opt.key
+                    ? opt.key === 'full'
+                      ? 'bg-rose-600 text-white'
+                      : opt.key === 'high'
+                        ? 'bg-[#FF5A00] text-white'
+                        : 'bg-[#1D549B] text-white'
+                    : 'bg-[#F6F8FC] text-[#0B1E3F] border border-[#E2E8F2] hover:border-[#1D549B]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[900px]">
             <thead>
               <tr className="bg-[#F6F8FC] text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-[#EEF2F8]">
-                <th className="px-4 py-3 sticky left-0 bg-[#F6F8FC] z-10 min-w-[210px]">
-                  Integrante / Papel
+                <th className="px-4 py-3 sticky left-0 bg-[#F6F8FC] z-10 min-w-[220px]">
+                  Integrante / Cargo
                 </th>
                 {state.projects.map((p) => {
-                  const pFte = p.allocations.reduce((s, a) => s + a.pct, 0) / 100;
+                  const pPct = p.allocations.reduce((s, a) => s + a.pct, 0);
+                  const pFte = pPct / 100;
                   return (
-                    <th key={p.id} className="px-2.5 py-3 text-center min-w-[116px]">
-                      <div className="flex flex-col items-center gap-1">
-                        <span className="text-[11px] font-bold text-[#0B1E3F] normal-case truncate max-w-[110px]">
+                    <th key={p.id} className="px-2.5 py-3 text-center min-w-[122px]">
+                      <div className="flex flex-col items-center gap-0.5">
+                        <span className="text-[11px] font-bold text-[#0B1E3F] normal-case truncate max-w-[114px]">
                           {p.title}
                         </span>
                         <span className="text-[10px] font-mono text-[#E64D00]">
-                          {pFte.toFixed(1).replace('.', ',')} FTE
+                          {pPct}% · {pFte.toFixed(1).replace('.', ',')} FTE
+                        </span>
+                        <span className="text-[9px] font-normal normal-case text-slate-400">
+                          {p.allocations.length}{' '}
+                          {p.allocations.length === 1 ? 'pessoa' : 'pessoas'}
                         </span>
                       </div>
                     </th>
@@ -232,7 +328,17 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EEF2F8] text-xs">
-              {state.members.map((m) => {
+              {filteredMembers.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={state.projects.length + 3}
+                    className="px-4 py-8 text-center text-xs text-slate-400"
+                  >
+                    Nenhum integrante encontrado nesta faixa de alocação.
+                  </td>
+                </tr>
+              ) : (
+              filteredMembers.map((m) => {
                 const total = getMemberTotalAllocation(state.projects, m.id);
                 const st = getStatusStyle(total);
                 return (
@@ -251,7 +357,12 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
                           <p className="font-bold text-[#0B1E3F] group-hover:text-[#FF5A00] truncate">
                             {m.name}
                           </p>
-                          <p className="text-[10px] text-slate-500 truncate">{m.role}</p>
+                          <p className="text-[10px] text-slate-500 truncate">
+                            <span className="font-bold text-[#1D549B]">
+                              {m.roleCategory ?? 'Dev'}
+                            </span>{' '}
+                            · {m.role}
+                          </p>
                         </div>
                       </button>
                     </td>
@@ -313,7 +424,8 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
                     </td>
                   </tr>
                 );
-              })}
+              })
+              )}
             </tbody>
           </table>
         </div>

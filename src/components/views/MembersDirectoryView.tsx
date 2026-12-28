@@ -1,20 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
-  CalendarDays,
   Check,
-  Clock,
   Github,
   KanbanSquare,
+  MapPin,
   Plus,
   Search,
   Trash2,
 } from 'lucide-react';
 import { BrisafolioState, Department } from '../../types/brisafolio';
-import { DEPARTMENTS } from '../../data/brisafolioData';
+import { DEPARTMENTS, ROLE_CATEGORIES } from '../../data/brisafolioData';
 import {
-  formatShortDayMonth,
-  getMemberNextVacation,
   getMemberTotalAllocation,
   getStatusStyle,
 } from '../../utils/brisafolio';
@@ -40,7 +37,7 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
   const [groupFilter, setGroupFilter] = useState('Todos');
   const [roleFilter, setRoleFilter] = useState('Todos');
   const [skillFilter, setSkillFilter] = useState('Todos');
-  const [shiftFilter, setShiftFilter] = useState('Todos');
+  const [roleCategoryFilter, setRoleCategoryFilter] = useState('Todos');
   const [statusFilter, setStatusFilter] = useState('Todos');
 
   const availableCount = useMemo(
@@ -99,7 +96,7 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
         !q ||
         m.name.toLowerCase().includes(q) ||
         m.role.toLowerCase().includes(q) ||
-        (m.seniority ?? '').toLowerCase().includes(q) ||
+        (m.roleCategory ?? '').toLowerCase().includes(q) ||
         m.department.toLowerCase().includes(q) ||
         m.skills.some((s) => s.toLowerCase().includes(q));
       const matchDept = deptFilter === 'Todos' || m.department === deptFilter;
@@ -110,7 +107,8 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
           : Boolean(memberGroupIdsMap.get(m.id)?.has(groupFilter)));
       const matchRole = roleFilter === 'Todos' || m.role === roleFilter;
       const matchSkill = skillFilter === 'Todos' || m.skills.includes(skillFilter);
-      const matchShift = shiftFilter === 'Todos' || m.shift === shiftFilter;
+      const matchRoleCategory =
+        roleCategoryFilter === 'Todos' || (m.roleCategory ?? 'Dev') === roleCategoryFilter;
       const matchStatus =
         statusFilter === 'Todos' ||
         (statusFilter === 'Sem alocação' && total === 0) ||
@@ -122,7 +120,7 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
         matchGroup &&
         matchRole &&
         matchSkill &&
-        matchShift &&
+        matchRoleCategory &&
         matchStatus
       );
     });
@@ -135,7 +133,7 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
     groupFilter,
     roleFilter,
     skillFilter,
-    shiftFilter,
+    roleCategoryFilter,
     statusFilter,
   ]);
 
@@ -155,8 +153,8 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
               {t('members.heroTitle')}
             </h2>
             <p className="text-xs sm:text-sm text-blue-100/90 mt-1.5 max-w-xl leading-relaxed">
-              Consulte especialidades, capacidade disponível em tempo real, férias agendadas e
-              acesso rápido ao GitHub e Jira de cada integrante.
+              Consulte especialidades, cargos, capacidade disponível em tempo real e acesso
+              rápido ao GitHub e Jira de cada integrante.
             </p>
           </div>
 
@@ -257,15 +255,17 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
               ))}
             </select>
             <select
-              value={shiftFilter}
-              onChange={(e) => setShiftFilter(e.target.value)}
-              aria-label="Filtrar por turno"
+              value={roleCategoryFilter}
+              onChange={(e) => setRoleCategoryFilter(e.target.value)}
+              aria-label="Filtrar por cargo"
               className="px-3.5 py-2.5 rounded-2xl bg-[#F6F8FC] border border-[#DCE5F2] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#FF5A00]"
             >
-              <option value="Todos">Turno: Todos</option>
-              <option value="Manhã">Manhã</option>
-              <option value="Tarde">Tarde</option>
-              <option value="Noite">Noite</option>
+              <option value="Todos">Cargo: Todos</option>
+              {ROLE_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
             </select>
             <select
               value={statusFilter}
@@ -312,7 +312,6 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
           {filtered.map((m) => {
             const total = getMemberTotalAllocation(state.projects, m.id);
             const st = getStatusStyle(total);
-            const nextVac = getMemberNextVacation(state.vacations, m.id);
             const radius = 18;
             const circumference = 2 * Math.PI * radius;
             const offset = circumference - (Math.min(total, 100) / 100) * circumference;
@@ -328,8 +327,9 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
                   <span className="text-[11px] font-bold text-white/95 truncate pr-2">
                     {m.department}
                   </span>
-                  <span className="text-[11px] font-bold text-white/90 flex items-center gap-1 shrink-0">
-                    <Clock className="w-3 h-3" /> {m.shift}
+                  <span className="text-[11px] font-bold text-white/90 flex items-center gap-1 shrink-0 max-w-[140px]">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{m.unit}</span>
                   </span>
                 </div>
 
@@ -396,7 +396,7 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
                         {m.name}
                       </h3>
                       <span className="px-2 py-0.5 rounded-full bg-[#EEF4FC] border border-[#C9DCF3] text-[10px] font-bold text-[#1D549B] shrink-0">
-                        {m.seniority ?? 'Pleno'}
+                        {m.roleCategory ?? 'Dev'}
                       </span>
                     </div>
                     <p className="text-xs font-medium text-slate-500 mt-0.5">
@@ -406,14 +406,6 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
                     <p className="text-xs text-[#1D549B] font-medium mt-2.5 truncate">
                       {m.skills.slice(0, 3).join(' · ')}
                     </p>
-
-                    {nextVac && (
-                      <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-                        <CalendarDays className="w-3.5 h-3.5 text-[#1D549B]" />
-                        Férias: {formatShortDayMonth(nextVac.startDate)} –{' '}
-                        {formatShortDayMonth(nextVac.endDate)}
-                      </p>
-                    )}
                   </div>
 
                   <div className="pt-3 border-t border-[#EEF2F8] flex items-center justify-between gap-2">

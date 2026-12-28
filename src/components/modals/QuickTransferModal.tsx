@@ -308,6 +308,20 @@ export const QuickTransferModal: React.FC<QuickTransferModalProps> = ({
                 <strong>{targetExisting + effectivePct}%</strong>).
               </p>
             )}
+            {totalAfter > MAX_ALLOCATION && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 border border-rose-300 text-[11px] font-semibold text-rose-700"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Alocação bloqueada: {member?.name ?? 'este integrante'} ficaria com{' '}
+                  <strong>{totalAfter}%</strong>, excedendo o limite de 100% em{' '}
+                  <strong>{totalAfter - MAX_ALLOCATION}%</strong>. Reduza o percentual ou escolha um
+                  projeto de origem.
+                </span>
+              </div>
+            )}
           </div>
         </div>
 

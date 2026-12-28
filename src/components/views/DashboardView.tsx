@@ -5,6 +5,7 @@ import {
   BarChart3,
   CalendarClock,
   ExternalLink,
+  FileText,
   FolderKanban,
   Gauge,
   Globe,
@@ -14,13 +15,14 @@ import {
   Users,
 } from 'lucide-react';
 import { ActiveTab, BrisafolioState } from '../../types/brisafolio';
+import { ROLE_CATEGORIES } from '../../data/brisafolioData';
 import {
   formatDateBR,
   formatShortDayMonth,
   getDeadlineInfo,
-  getMemberNextVacation,
   getMemberTotalAllocation,
   getStatusStyle,
+  getWeekBounds,
   normalizeSystemUrl,
 } from '../../utils/brisafolio';
 import { ProjectLogoBadge } from '../ProjectLogoBadge';
@@ -38,7 +40,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigate,
   onOpenMemberProfile,
 }) => {
-  const { t, tShift, tVacationStatus } = usePreferences();
+  const { t } = usePreferences();
   const stats = useMemo(() => {
     const totals = state.members.map((m) => getMemberTotalAllocation(state.projects, m.id));
     const avg =
@@ -57,18 +59,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return { avg, atLimit, unassignedCount, nearLimit, byStatus };
   }, [state]);
 
-  const upcomingVacations = useMemo(() => {
-    return [...state.vacations]
-      .filter((v) => v.status !== 'Concluída')
-      .sort((a, b) => a.startDate.localeCompare(b.startDate))
-      .slice(0, 3);
-  }, [state.vacations]);
+  const currentWeekEvents = useMemo(() => {
+    const { startDate, endDate } = getWeekBounds(0);
+    return [...(state.weeklyEvents ?? [])]
+      .filter((ev) => ev.date >= startDate && ev.date <= endDate)
+      .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  }, [state.weeklyEvents]);
 
-  const shiftStats = useMemo(() => {
-    return (['Manhã', 'Tarde', 'Noite'] as const).map((shift) => {
-      const count = state.members.filter((m) => m.shift === shift).length;
+  const roleCategoryStats = useMemo(() => {
+    return ROLE_CATEGORIES.map((roleCategory) => {
+      const count = state.members.filter((m) => (m.roleCategory ?? 'Dev') === roleCategory).length;
       const pct = state.members.length > 0 ? Math.round((count / state.members.length) * 100) : 0;
-      return { shift, count, pct };
+      return { roleCategory, count, pct };
     });
   }, [state.members]);
 
@@ -286,7 +288,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {state.members.slice(0, 7).map((m) => {
               const total = getMemberTotalAllocation(state.projects, m.id);
               const st = getStatusStyle(total);
-              const nextVac = getMemberNextVacation(state.vacations, m.id);
               return (
                 <button
                   key={m.id}
@@ -304,8 +305,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         {m.name}
                       </span>
                       <span className="text-slate-400 hidden sm:inline truncate">
-                        · {tShift(m.shift)}
-                        {nextVac ? ` · ${t('dash.vacationShort')} ${formatShortDayMonth(nextVac.startDate)}` : ''}
+                        · {m.roleCategory ?? 'Dev'}
                       </span>
                     </div>
                     <span className={`font-bold font-mono tabular-nums shrink-0 ${st.textColor}`}>
@@ -324,95 +324,98 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* Side Column: Distribuição por Turno & Férias Programadas */}
+        {/* Side Column: Distribuição por Cargo & Resumo Semanal */}
         <div className="space-y-6">
           <div className="bg-gradient-to-br from-[#0B1E3F] to-[#132F63] text-white rounded-[28px] shadow-[0_12px_28px_-8px_rgba(11,30,63,0.28)] p-6">
             <h2 className="font-display text-lg font-bold mb-4 flex items-center gap-2">
               <Users className="w-4 h-4 text-[#FF7A2F]" aria-hidden="true" />
-              {t('dash.shiftDist')}
+              {t('dash.roleCategoryDist')}
             </h2>
-            <div className="space-y-4">
-              {shiftStats.map(({ shift, count, pct }, idx) => (
-                <div key={shift} className="space-y-1.5">
-                  <div className="flex justify-between text-xs font-semibold">
-                    <span className="text-slate-200">{tShift(shift)}</span>
-                    <span className="text-white font-bold tabular-nums">
-                      {count} {t('dash.people')} ({pct}%)
-                    </span>
+            <div className="space-y-2.5">
+              {roleCategoryStats.map(({ roleCategory, count, pct }, idx) => {
+                const barColors = [
+                  'bg-[#FF5A00]',
+                  'bg-[#60A5FA]',
+                  'bg-emerald-400',
+                  'bg-[#FF9F66]',
+                  'bg-white',
+                  'bg-sky-300',
+                  'bg-amber-300',
+                ];
+                return (
+                  <div key={roleCategory} className="space-y-1">
+                    <div className="flex justify-between text-xs font-semibold">
+                      <span className="text-slate-200">{roleCategory}</span>
+                      <span className="text-white font-bold tabular-nums">
+                        {count} {t('dash.people')} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${barColors[idx % barColors.length]}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${
-                        idx === 0
-                          ? 'bg-gradient-to-r from-[#FF7A2F] to-[#FF5A00]'
-                          : idx === 1
-                            ? 'bg-white'
-                            : 'bg-[#FF9F66]'
-                      }`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
           <div className="bg-gradient-to-br from-[#FFF3EB] to-[#FFE8D8]/60 rounded-[28px] border border-[#FFD9C2] p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[#E64D00] font-bold text-xs">
-                <CalendarClock className="w-4 h-4" aria-hidden="true" />
-                {t('dash.upcomingVacations')}
+                <FileText className="w-4 h-4" aria-hidden="true" />
+                {t('dash.weeklySummaryTitle')} ({currentWeekEvents.length})
               </div>
               <button
                 type="button"
-                onClick={() => onNavigate('vacations')}
+                onClick={() => onNavigate('weekly-summary')}
                 className="text-xs font-bold text-[#FF5A00] hover:underline"
               >
-                {t('app.fullSchedule')}
+                {t('app.viewAll')}
               </button>
             </div>
 
-            {upcomingVacations.length === 0 ? (
-              <p className="text-xs text-slate-600">{t('dash.noVacations')}</p>
+            {currentWeekEvents.length === 0 ? (
+              <p className="text-xs text-slate-600">{t('dash.weeklySummaryEmpty')}</p>
             ) : (
               <div className="space-y-2.5">
-                {upcomingVacations.map((vac) => {
-                  const member = state.members.find((m) => m.id === vac.memberId);
-                  if (!member) return null;
-                  return (
-                    <div
-                      key={vac.id}
-                      className="flex items-center justify-between gap-2.5 bg-white/95 rounded-2xl px-3.5 py-2.5 border border-[#FFD9C2]/80"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <MemberAvatar
-                          member={member}
-                          className="w-7 h-7 rounded-full text-[10px] shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-[#0B1E3F] truncate">
-                            {member.name}
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {formatShortDayMonth(vac.startDate)} – {formatShortDayMonth(vac.endDate)}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-[11px] font-semibold text-[#E64D00] shrink-0">
-                        {tVacationStatus(vac.status)}
-                      </span>
+                {currentWeekEvents.slice(0, 3).map((ev) => (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => onNavigate('weekly-summary')}
+                    className="w-full text-left flex items-start justify-between gap-2.5 bg-white/95 hover:bg-white rounded-2xl px-3.5 py-2.5 border border-[#FFD9C2]/80 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#0B1E3F] truncate">{ev.title}</p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {ev.category} · {formatShortDayMonth(ev.date)}
+                      </p>
                     </div>
-                  );
-                })}
+                    <span
+                      className={`text-[10px] font-bold shrink-0 px-2 py-0.5 rounded-full ${
+                        ev.impact === 'Atenção'
+                          ? 'bg-rose-100 text-rose-700'
+                          : ev.impact === 'Positivo'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {ev.impact}
+                    </span>
+                  </button>
+                ))}
               </div>
             )}
 
             <button
               type="button"
-              onClick={() => onNavigate('vacations')}
+              onClick={() => onNavigate('weekly-summary')}
               className="w-full py-2.5 rounded-full bg-[#FF5A00] hover:bg-[#E64D00] text-white text-xs font-bold transition-all shadow-sm"
             >
-              {t('dash.viewVacations')}
+              {t('dash.openWeeklySummary')}
             </button>
           </div>
         </div>

@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Award,
   Briefcase,
-  CalendarDays,
   Camera,
   Cpu,
   ExternalLink,
@@ -26,7 +25,6 @@ import {
   getMemberProjects,
   getMemberTotalAllocation,
   getStatusStyle,
-  getVacationDays,
   normalizeSystemUrl,
 } from '../../utils/brisafolio';
 import { ProjectLogoBadge } from '../ProjectLogoBadge';
@@ -40,7 +38,6 @@ interface MemberProfileViewProps {
   onOpenProfile: (memberId: string) => void;
   onManageAllocation: (memberId: string) => void;
   onOpenQrCode: (memberId: string) => void;
-  onScheduleVacation: (memberId: string) => void;
   onEditProfile: (memberId: string) => void;
   onOpenGroupProjects?: (groupId: string) => void;
   onDeleteMember?: (memberId: string) => void;
@@ -53,13 +50,12 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({
   onOpenProfile,
   onManageAllocation,
   onOpenQrCode,
-  onScheduleVacation,
   onEditProfile,
   onOpenGroupProjects,
   onDeleteMember,
 }) => {
-  const { t, tShift } = usePreferences();
-  const [innerTab, setInnerTab] = useState<'perfil' | 'projetos' | 'ferias'>('perfil');
+  const { t } = usePreferences();
+  const [innerTab, setInnerTab] = useState<'perfil' | 'projetos'>('perfil');
 
   const m = state.members.find((x) => x.id === memberId);
   if (!m) return null;
@@ -67,9 +63,6 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({
   const totalAlloc = getMemberTotalAllocation(state.projects, m.id);
   const st = getStatusStyle(totalAlloc);
   const memberProjs = getMemberProjects(state.projects, m.id);
-  const memberVacations = state.vacations
-    .filter((v) => v.memberId === m.id)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
   // Groups this member belongs to (either as leader or via allocated projects)
   const memberGroupMap = new Map<
@@ -145,14 +138,14 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({
             </button>
             <div className="space-y-1.5 min-w-0">
               <p className="text-xs font-bold text-[#FF7A2F]">
-                {m.department} · {tShift(m.shift)}
+                {m.department} · {m.unit}
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
                 {m.name}
               </h2>
               <p className="text-sm text-blue-100/90 font-medium">
                 {m.role} ·{' '}
-                <span className="text-[#FF7A2F] font-bold">{m.seniority ?? 'Pleno'}</span> ·{' '}
+                <span className="text-[#FF7A2F] font-bold">{m.roleCategory ?? 'Dev'}</span> ·{' '}
                 <span className="text-white font-bold">{m.tenure} de empresa</span>
               </p>
               {m.bio && (
@@ -264,7 +257,6 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({
           [
             { id: 'perfil', label: t('profile.tabOverview') },
             { id: 'projetos', label: `${t('profile.tabProjects')} (${memberProjs.length})` },
-            { id: 'ferias', label: `${t('profile.tabVacations')} (${memberVacations.length})` },
           ] as const
         ).map((tab) => (
           <button
@@ -308,9 +300,9 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({
             </div>
             <div className="space-y-2.5 text-xs pt-1">
               <div className="flex justify-between gap-2">
-                <span className="text-slate-400">Senioridade</span>
+                <span className="text-slate-400">Cargo / Papel</span>
                 <span className="font-semibold text-[#1D549B] text-right">
-                  {m.seniority ?? 'Pleno'}
+                  {m.roleCategory ?? 'Dev'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
@@ -566,60 +558,6 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({
               ))}
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Tab 3: Férias */}
-      {innerTab === 'ferias' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-display text-base font-bold text-[#0B1E3F]">
-              Férias programadas para {m.name}
-            </h3>
-            <button
-              type="button"
-              onClick={() => onScheduleVacation(m.id)}
-              className="px-4 py-2 rounded-full bg-[#1D549B] hover:bg-[#0B1E3F] text-white text-xs font-bold transition-colors"
-            >
-              + Agendar férias
-            </button>
-          </div>
-          {memberVacations.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-[#E2E8F2] p-8 text-center text-sm text-slate-500">
-              Nenhuma férias registrada para {m.name}.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {memberVacations.map((vac) => {
-                const backup = vac.backupMemberId
-                  ? state.members.find((x) => x.id === vac.backupMemberId)
-                  : null;
-                return (
-                  <div
-                    key={vac.id}
-                    className="bg-white rounded-3xl border border-[#C9DCF3] p-5 space-y-2.5 shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)]"
-                  >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#1D549B] flex items-center gap-1.5">
-                        <CalendarDays className="w-4 h-4" />
-                        {formatDateBR(vac.startDate)} – {formatDateBR(vac.endDate)}
-                      </span>
-                      <span className="font-semibold text-slate-600">
-                        {getVacationDays(vac.startDate, vac.endDate)} dias
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-[#0B1E3F]">Status: {vac.status}</p>
-                    {backup && (
-                      <p className="text-xs text-slate-600">
-                        Cobertura definida: <strong>{backup.name}</strong>
-                      </p>
-                    )}
-                    {vac.notes && <p className="text-xs text-slate-500">{vac.notes}</p>}
-                  </div>
-                );
-              })}
-            </div>
-          )}
         </div>
       )}
     </div>

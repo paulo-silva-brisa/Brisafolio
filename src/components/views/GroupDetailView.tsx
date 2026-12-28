@@ -22,6 +22,7 @@ import {
   Project,
   ResponsibleGroup,
 } from '../../types/brisafolio';
+import { ROLE_CATEGORIES } from '../../data/brisafolioData';
 import {
   findSystemByName,
   formatDateBR,
@@ -76,14 +77,14 @@ export const GroupDetailView: React.FC<GroupDetailViewProps> = ({
 
   const group = state.groups.find((g) => g.id === groupId);
 
-  const { groupProjects, fullRoster, groupSystems, shiftStats, avgTotalPct, totalFte, avgProgress } =
+  const { groupProjects, fullRoster, groupSystems, roleCategoryStats, avgTotalPct, totalFte, avgProgress } =
     useMemo(() => {
       if (!group) {
         return {
           groupProjects: [] as Project[],
           fullRoster: [] as RosterEntry[],
           groupSystems: [] as IntegratedSystem[],
-          shiftStats: [] as { shift: string; count: number; pct: number }[],
+          roleCategoryStats: [] as { roleCategory: string; count: number; pct: number }[],
           avgTotalPct: 0,
           totalFte: 0,
           avgProgress: 0,
@@ -150,10 +151,10 @@ export const GroupDetailView: React.FC<GroupDetailViewProps> = ({
         }
       }
 
-      const shifts = (['Manhã', 'Tarde', 'Noite'] as const).map((shift) => {
-        const count = roster.filter((r) => r.member.shift === shift).length;
+      const roleStats = ROLE_CATEGORIES.map((roleCategory) => {
+        const count = roster.filter((r) => (r.member.roleCategory ?? 'Dev') === roleCategory).length;
         const pct = roster.length > 0 ? Math.round((count / roster.length) * 100) : 0;
-        return { shift, count, pct };
+        return { roleCategory, count, pct };
       });
 
       const fte = roster.reduce((sum, r) => sum + r.groupPct, 0) / 100;
@@ -170,7 +171,7 @@ export const GroupDetailView: React.FC<GroupDetailViewProps> = ({
         groupProjects: projects,
         fullRoster: roster,
         groupSystems: systems,
-        shiftStats: shifts,
+        roleCategoryStats: roleStats,
         avgTotalPct: avgAlloc,
         totalFte: fte,
         avgProgress: avgProg,
@@ -444,11 +445,11 @@ export const GroupDetailView: React.FC<GroupDetailViewProps> = ({
             </div>
           </div>
 
-          {/* Card 2: Time por Turno */}
+          {/* Card 2: Cargos do Time */}
           <div className="bg-white rounded-[28px] border border-[#E2E8F2] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] p-6 space-y-5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#FF5A00] flex items-center gap-1.5">
-                <Users className="w-4 h-4" /> Distribuição do Time
+                <Users className="w-4 h-4" /> Cargos do Time
               </h3>
               <button
                 type="button"
@@ -458,16 +459,16 @@ export const GroupDetailView: React.FC<GroupDetailViewProps> = ({
                 Ver todos
               </button>
             </div>
-            <div className="space-y-3.5">
-              {shiftStats.map(({ shift, count, pct }) => (
-                <div key={shift} className="space-y-1.5">
+            <div className="space-y-2.5">
+              {roleCategoryStats.map(({ roleCategory, count, pct }) => (
+                <div key={roleCategory} className="space-y-1">
                   <div className="flex justify-between text-xs font-semibold">
-                    <span className="text-[#0B1E3F]">{shift}</span>
+                    <span className="text-[#0B1E3F]">{roleCategory}</span>
                     <span className="text-slate-500 tabular-nums">
                       {count} {count === 1 ? 'pessoa' : 'pessoas'} ({pct}%)
                     </span>
                   </div>
-                  <div className="w-full h-2.5 bg-[#EEF2F8] rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-[#EEF2F8] rounded-full overflow-hidden">
                     <div
                       className="h-full bg-gradient-to-r from-[#1D549B] to-[#FF5A00] rounded-full transition-all duration-500"
                       style={{ width: `${pct}%` }}
@@ -633,11 +634,11 @@ export const GroupDetailView: React.FC<GroupDetailViewProps> = ({
                             <p className="text-xs text-slate-500 truncate">
                               {member.role} ·{' '}
                               <span className="font-semibold text-[#0B1E3F]">
-                                {member.seniority ?? 'Pleno'}
+                                {member.roleCategory ?? 'Dev'}
                               </span>
                             </p>
                             <p className="text-[11px] font-medium text-[#1D549B] truncate">
-                              {member.department} · {member.shift}
+                              {member.department} · {member.unit}
                             </p>
                           </div>
                         </button>

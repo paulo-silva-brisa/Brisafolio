@@ -66,3 +66,16 @@ Este documento registra as principais decisões técnicas do **brisafólio**, ex
 - **Consequências:**
   - (+) Sem dependências pesadas de i18n.
   - (+) Preferências salvas automaticamente no navegador do usuário.
+
+---
+
+## ADR-007: Seed Determinístico, LGPD e Taxonomia de Cargos
+- **Status:** Aceito
+- **Contexto:** As regras do Hackathon exigem dados 100% fictícios (LGPD) gerados por um único comando (mínimo 6 squads, 40 pessoas e 15 projetos) e classificação útil para tomada de decisão do gestor.
+- **Decisão:**
+  - Implementar `scripts/seed.ts` (`npm run seed`), exportando a mesma base determinística (**6 squads**, **42 pessoas**, **16 projetos**, **21 sistemas** e **12 eventos semanais**) para `database/seed.sql` e `database/seed.json`.
+  - Substituir o eixo antigo de senioridade por **cargos/papéis operacionais** (`PO`, `Dev`, `QA`, `DB`, `Tech Lead`, `Gestor`, `Governança`) e remover o atributo de turno (pouco relevante para equipes majoritariamente integrais).
+- **Consequências:**
+  - (+) Conformidade integral com LGPD e reprodutibilidade total em máquina limpa.
+  - (+) Filtros, gráficos e capacidades passam a refletir diretamente gargalos por papel na squad.
+

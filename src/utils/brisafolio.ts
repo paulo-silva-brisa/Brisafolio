@@ -5,7 +5,6 @@ import {
   Project,
   ProjectStatus,
   ResponsibleGroup,
-  VacationEntry,
 } from '../types/brisafolio';
 
 export const MAX_ALLOCATION = 100;
@@ -332,12 +331,90 @@ export function getGroupMembers(
     .sort((a, b) => b.groupPct - a.groupPct);
 }
 
-export function getVacationDays(startDate: string, endDate: string): number {
-  if (!startDate || !endDate) return 0;
-  const start = new Date(`${startDate}T00:00:00`);
-  const end = new Date(`${endDate}T00:00:00`);
-  const diff = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-  return Math.max(0, diff);
+export function toIsoDateLocal(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getWeekBounds(offsetWeeks = 0, baseDate = new Date()): {
+  startDate: string;
+  endDate: string;
+  start: Date;
+  end: Date;
+} {
+  const start = new Date(baseDate);
+  start.setHours(0, 0, 0, 0);
+  // Start week on Monday (ISO-style)
+  const day = start.getDay();
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  start.setDate(start.getDate() + diffToMonday + offsetWeeks * 7);
+
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  end.setHours(23, 59, 59, 999);
+
+  return {
+    startDate: toIsoDateLocal(start),
+    endDate: toIsoDateLocal(end),
+    start,
+    end,
+  };
+}
+
+export function formatWeekLabel(startDate: string, endDate: string): string {
+  const [, , ed] = endDate.split('-');
+  const [ey] = endDate.split('-');
+  const [, sm, sd] = startDate.split('-');
+  const [, em] = endDate.split('-');
+  const months = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+  const sMonth = months[Number(sm) - 1] ?? sm;
+  const eMonth = months[Number(em) - 1] ?? em;
+  if (sm === em) {
+    return `${sd} a ${ed} de ${eMonth} ${ey}`;
+  }
+  return `${sd} ${sMonth} – ${ed} ${eMonth} ${ey}`;
+}
+
+export function getMonthBounds(offsetMonths = 0, baseDate = new Date()): {
+  startDate: string;
+  endDate: string;
+  year: number;
+  month: number; // 0-11
+  start: Date;
+  end: Date;
+} {
+  const start = new Date(baseDate.getFullYear(), baseDate.getMonth() + offsetMonths, 1);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(start.getFullYear(), start.getMonth() + 1, 0);
+  end.setHours(23, 59, 59, 999);
+  return {
+    startDate: toIsoDateLocal(start),
+    endDate: toIsoDateLocal(end),
+    year: start.getFullYear(),
+    month: start.getMonth(),
+    start,
+    end,
+  };
+}
+
+export function formatMonthLabel(year: number, month: number): string {
+  const months = [
+    'Janeiro',
+    'Fevereiro',
+    'Março',
+    'Abril',
+    'Maio',
+    'Junho',
+    'Julho',
+    'Agosto',
+    'Setembro',
+    'Outubro',
+    'Novembro',
+    'Dezembro',
+  ];
+  return `${months[month] ?? month + 1} de ${year}`;
 }
 
 export function formatDateBR(isoDate: string): string {
@@ -355,48 +432,11 @@ export function formatShortDayMonth(isoDate: string): string {
   return `${d} ${months[idx] ?? m}`;
 }
 
-export function getMonthLabel(yearMonth: string): string {
-  if (yearMonth === 'all') return '2027 (todos os meses)';
-  const [y, m] = yearMonth.split('-');
-  const months = [
-    'Janeiro',
-    'Fevereiro',
-    'Março',
-    'Abril',
-    'Maio',
-    'Junho',
-    'Julho',
-    'Agosto',
-    'Setembro',
-    'Outubro',
-    'Novembro',
-    'Dezembro',
-  ];
-  const idx = Number(m) - 1;
-  return `${months[idx] ?? m} de ${y}`;
-}
-
-export function vacationOverlapsMonth(vac: VacationEntry, yearMonth: string): boolean {
-  if (yearMonth === 'all') return true;
-  const [yStr, mStr] = yearMonth.split('-');
-  const y = Number(yStr);
-  const m = Number(mStr);
-  if (!y || !m) return true;
-  const monthStart = new Date(y, m - 1, 1);
-  const monthEnd = new Date(y, m, 0);
-  const vStart = new Date(`${vac.startDate}T00:00:00`);
-  const vEnd = new Date(`${vac.endDate}T00:00:00`);
-  return vStart <= monthEnd && vEnd >= monthStart;
-}
-
-export function getMemberNextVacation(
-  vacations: VacationEntry[],
-  memberId: string
-): VacationEntry | null {
-  const list = vacations
-    .filter((v) => v.memberId === memberId && v.status !== 'Concluída')
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
-  return list[0] ?? null;
+export function shiftDaysIso(daysDelta: number, baseDate = new Date()): string {
+  const d = new Date(baseDate);
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + daysDelta);
+  return toIsoDateLocal(d);
 }
 
 export function generateId(prefix: string): string {

@@ -16,8 +16,6 @@ CREATE TYPE department_enum AS ENUM (
   'Infraestrutura'
 );
 
-CREATE TYPE shift_enum AS ENUM ('Manhã', 'Tarde', 'Noite');
-
 CREATE TYPE project_status_enum AS ENUM (
   'Planejado',
   'Em andamento',
@@ -31,11 +29,20 @@ CREATE TYPE system_status_enum AS ENUM (
   'Homologação'
 );
 
-CREATE TYPE vacation_status_enum AS ENUM (
-  'Confirmada',
-  'Em aprovação',
-  'Em andamento',
-  'Concluída'
+CREATE TYPE weekly_event_category_enum AS ENUM (
+  'Alocação',
+  'Projeto',
+  'Squad',
+  'Pessoa',
+  'Sistema',
+  'Task',
+  'Risco'
+);
+
+CREATE TYPE weekly_event_impact_enum AS ENUM (
+  'Positivo',
+  'Neutro',
+  'Atenção'
 );
 
 CREATE TYPE task_status_enum AS ENUM (
@@ -46,7 +53,7 @@ CREATE TYPE task_status_enum AS ENUM (
 
 CREATE TYPE task_priority_enum AS ENUM ('Alta', 'Média', 'Baixa');
 
-CREATE TYPE seniority_enum AS ENUM ('Júnior', 'Pleno', 'Sênior', 'Especialista');
+CREATE TYPE role_category_enum AS ENUM ('PO', 'Dev', 'QA', 'DB', 'Tech Lead', 'Gestor', 'Governança');
 
 CREATE TYPE group_status_enum AS ENUM ('Ativa', 'Pausada', 'Encerrada');
 
@@ -58,8 +65,7 @@ CREATE TABLE members (
   name              VARCHAR(140) NOT NULL,
   role              VARCHAR(120) NOT NULL,
   department        department_enum NOT NULL,
-  seniority         seniority_enum NOT NULL DEFAULT 'Pleno',
-  shift             shift_enum NOT NULL,
+  role_category     role_category_enum NOT NULL DEFAULT 'Dev',
   initials          CHAR(2) NOT NULL,
   avatar_bg         VARCHAR(64) NOT NULL DEFAULT 'bg-[#1D549B]',
   photo_url         TEXT,
@@ -189,18 +195,20 @@ CREATE TABLE project_tasks (
 );
 
 -- -----------------------------------------------------------------------------
--- 8. Férias Programadas & Cobertura
+-- 8. Eventos do Resumo Semanal do Gestor
 -- -----------------------------------------------------------------------------
-CREATE TABLE vacations (
+CREATE TABLE weekly_events (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  member_id         UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
-  backup_member_id  UUID REFERENCES members(id) ON DELETE SET NULL,
-  start_date        DATE NOT NULL,
-  end_date          DATE NOT NULL,
-  status            vacation_status_enum NOT NULL DEFAULT 'Em aprovação',
-  notes             TEXT,
-  created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT chk_vacation_dates CHECK (end_date >= start_date)
+  event_date        DATE NOT NULL,
+  category          weekly_event_category_enum NOT NULL,
+  impact            weekly_event_impact_enum NOT NULL DEFAULT 'Neutro',
+  title             VARCHAR(200) NOT NULL,
+  description       TEXT NOT NULL,
+  is_manual         BOOLEAN NOT NULL DEFAULT FALSE,
+  group_id          UUID REFERENCES responsible_groups(id) ON DELETE SET NULL,
+  project_id        UUID REFERENCES projects(id) ON DELETE SET NULL,
+  member_id         UUID REFERENCES members(id) ON DELETE SET NULL,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- -----------------------------------------------------------------------------
@@ -212,7 +220,7 @@ SELECT
   m.name,
   m.role,
   m.department,
-  m.shift,
+  m.role_category,
   COALESCE(SUM(pa.pct), 0) AS allocated_pct,
   GREATEST(0, 100 - COALESCE(SUM(pa.pct), 0)) AS free_pct,
   COUNT(pa.project_id) AS project_count
@@ -244,4 +252,4 @@ GROUP BY p.id, g.name;
 CREATE INDEX idx_projects_group_status ON projects (group_id, status);
 CREATE INDEX idx_allocations_member ON project_allocations (member_id);
 CREATE INDEX idx_tasks_project_status ON project_tasks (project_id, status);
-CREATE INDEX idx_vacations_member_dates ON vacations (member_id, start_date, end_date);
+CREATE INDEX idx_weekly_events_date ON weekly_events (event_date DESC, category);

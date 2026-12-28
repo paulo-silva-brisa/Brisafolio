@@ -9,7 +9,7 @@ Objetivo: contar a história completa da aplicação de forma técnica, direta e
 - A informação ficava espalhada entre planilhas, tasks e links.
 
 ## 2. A Solução (20s)
-- **brisafólio**: plataforma de portfólio e capacidade exclusiva do gestor, unindo **planilha editável**, **tasks por projeto**, **sistemas integrados**, **férias** e **dashboard interativo** em uma só aplicação com **regra rígida de 100%**.
+- **brisafólio**: plataforma de portfólio e capacidade exclusiva do gestor, unindo **planilha editável**, **tasks por projeto**, **sistemas integrados**, **resumo semanal do gestor** e **dashboard interativo** em uma só aplicação com **regra rígida de 100%**.
 
 ## 3. Arquitetura & Decisões Técnicas (45s)
 - **Frontend:** React + TypeScript + Vite (build rápido e tipagem estática protegendo regras de domínio).
@@ -26,7 +26,7 @@ Objetivo: contar a história completa da aplicação de forma técnica, direta e
    - Clicar em **Mover integrante** e transferir dedicação de um projeto para outro em 1 clique.
    - Criar e avançar uma **task** e alterar o **status** de um projeto e sistema inline.
    - Alternar **Edição Gestor ↔ Somente Consulta** (portfólio restrito ao gestor).
-3. **Dashboard:** filtrar por grupo/turno/status, clicar em uma barra para abrir o perfil do integrante e exportar **CSV**.
+3. **Dashboard:** filtrar por grupo/cargo/status, clicar em uma barra para abrir o perfil do integrante e exportar **CSV**.
 4. **Acessibilidade / Tema / Idioma:** trocar `PT → EN`, ativar **Modo Escuro** e abrir `Alt + A` para demonstrar leitura confortável / alto contraste.
 
 ## 5. Próximo Passo Técnico (15s)

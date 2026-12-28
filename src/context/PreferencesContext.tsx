@@ -100,9 +100,7 @@ interface PreferencesContextValue {
   panelOpen: boolean;
   setPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
   t: (key: TranslationKey) => string;
-  tShift: (shift: string) => string;
   tProjectStatus: (status: string) => string;
-  tVacationStatus: (status: string) => string;
   tSystemStatus: (status: string) => string;
   tPriority: (priority: string) => string;
   locale: string;
@@ -221,16 +219,8 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [language]
   );
 
-  const tShift = useCallback(
-    (shift: string) => DOMAIN_LABELS[language].shifts[shift] ?? shift,
-    [language]
-  );
   const tProjectStatus = useCallback(
     (status: string) => DOMAIN_LABELS[language].projectStatuses[status] ?? status,
-    [language]
-  );
-  const tVacationStatus = useCallback(
-    (status: string) => DOMAIN_LABELS[language].vacationStatuses[status] ?? status,
     [language]
   );
   const tSystemStatus = useCallback(
@@ -259,9 +249,7 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
       panelOpen,
       setPanelOpen,
       t,
-      tShift,
       tProjectStatus,
-      tVacationStatus,
       tSystemStatus,
       tPriority,
       locale,
@@ -281,9 +269,7 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
       resetAccessibility,
       panelOpen,
       t,
-      tShift,
       tProjectStatus,
-      tVacationStatus,
       tSystemStatus,
       tPriority,
       locale,
