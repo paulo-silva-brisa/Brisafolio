@@ -456,8 +456,8 @@ export function cleanupExpiredSessions(): void {
   db.prepare("DELETE FROM sessions WHERE expires_at <= datetime('now')").run();
 }
 
-export function getDbStats() {
-  const counts = db.prepare(`
+export function getAdminSummary() {
+  return db.prepare(`
     SELECT
       (SELECT COUNT(*) FROM users) AS users,
       (SELECT COUNT(*) FROM sessions WHERE expires_at > datetime('now')) AS activeSessions,
@@ -469,7 +469,10 @@ export function getDbStats() {
       (SELECT COUNT(*) FROM tasks) AS tasks,
       (SELECT COUNT(*) FROM weekly_events) AS weeklyEvents
   `).get() as Record<string, number>;
+}
 
+export function getDbStats() {
+  const counts = getAdminSummary();
   const schemaObjects = db.prepare(`
     SELECT type, name FROM sqlite_master
     WHERE type IN ('table', 'view', 'trigger') AND name NOT LIKE 'sqlite_%'
@@ -622,7 +625,6 @@ export function getPortfolioSnapshot() {
     weeklyEvents,
     memberCapacity,
     projectCapacity,
-    dbStats: getDbStats(),
     updatedAt: new Date().toISOString(),
   };
 }

@@ -115,7 +115,7 @@ export function DashboardView({ portfolio, isGestor, onSelectMember }: Dashboard
             Dashboard Analítico
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Dados consolidados diretamente das views SQLite (clique em uma barra para abrir o integrante).
+            Indicadores consolidados de capacidade e entregas (clique em uma barra para abrir o integrante).
           </p>
         </div>
 

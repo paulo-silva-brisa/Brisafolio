@@ -53,7 +53,7 @@ export function ProjectsView({
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[#0B1E3F] dark:text-white">Projetos</h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 tabular-nums">
-            {items.length} projeto(s) exibido(s) no portfólio SQLite.
+            {items.length} projeto(s) exibido(s) no portfólio.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -592,7 +592,7 @@ export function WeeklySummaryView({ portfolio, isGestor, onUpdated }: SharedView
             Resumo Semanal do Gestor
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 tabular-nums">
-            {portfolio.weeklyEvents.length} evento(s) persistido(s) no SQLite · {positiveCount} positivo(s) · {attentionCount} ponto(s) de atenção.
+            {portfolio.weeklyEvents.length} evento(s) registrado(s) · {positiveCount} positivo(s) · {attentionCount} ponto(s) de atenção.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -664,7 +664,7 @@ export function WeeklySummaryView({ portfolio, isGestor, onUpdated }: SharedView
             {portfolio.projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
           </select>
           <button type="submit" className="px-3 py-2 rounded-lg bg-[#FF5A00] hover:bg-[#E64D00] text-white text-sm font-semibold">
-            Salvar no SQLite
+            Salvar evento
           </button>
         </form>
       )}

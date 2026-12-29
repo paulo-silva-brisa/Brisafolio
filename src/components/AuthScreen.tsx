@@ -52,9 +52,9 @@ export function AuthScreen({ authStatus, onAuthenticated }: AuthScreenProps) {
   const subtitle =
     mode === 'setup'
       ? t(
-          'Nenhum usuário encontrado no SQLite. Crie a primeira conta de Gestor para proteger o portfólio.',
-          'No users found in SQLite. Create the first Manager account to protect the portfolio.',
-          'No se encontraron usuarios en SQLite. Crea la primera cuenta de Gestor para proteger el portafolio.',
+          'Nenhum usuário configurado ainda. Crie a primeira conta de Gestor para iniciar o acesso ao portfólio.',
+          'No users configured yet. Create the first Manager account to protect the portfolio.',
+          'Aún no hay usuarios configurados. Crea la primera cuenta de Gestor para proteger el portafolio.',
         )
       : mode === 'register'
       ? t(
@@ -63,9 +63,9 @@ export function AuthScreen({ authStatus, onAuthenticated }: AuthScreenProps) {
           'Las cuentas públicas inician en modo Solo Consulta. Un Gestor puede cambiar tu rol después.',
         )
       : t(
-          'Autenticação conectada ao banco de dados SQLite com sessão protegida.',
-          'Authentication connected to the SQLite database with protected sessions.',
-          'Autenticación conectada a la base de datos SQLite con sesión protegida.',
+          'Acesse o portfólio corporativo de squads, projetos e capacidade.',
+          'Access the corporate portfolio of squads, projects, and capacity.',
+          'Accede al portafolio corporativo de squads, proyectos y capacidad.',
         );
 
   return (
@@ -105,9 +105,9 @@ export function AuthScreen({ authStatus, onAuthenticated }: AuthScreenProps) {
           </h1>
           <p className="text-slate-300 text-base leading-relaxed max-w-md">
             {t(
-              'Acompanhe projetos, grupos responsáveis, sistemas e tarefas em um único lugar com regra rígida de 100% garantida diretamente pelo SQLite.',
-              'Track projects, owning groups, systems, and tasks in one place with a hard 100% allocation cap enforced directly by SQLite.',
-              'Sigue proyectos, grupos responsables, sistemas y tareas en un solo lugar con límite estricto del 100% garantizado por SQLite.',
+              'Acompanhe projetos, grupos responsáveis, sistemas e tarefas em um único lugar com controle rígido do limite de 100% de capacidade.',
+              'Track projects, owning groups, systems, and tasks in one place with a strict 100% capacity limit.',
+              'Sigue proyectos, grupos responsables, sistemas y tareas en un solo lugar con límite estricto del 100% de capacidad.',
             )}
           </p>
 
@@ -115,22 +115,22 @@ export function AuthScreen({ authStatus, onAuthenticated }: AuthScreenProps) {
             <div className="flex items-start gap-3">
               <Database className="w-5 h-5 text-[#FF7A2F] shrink-0 mt-0.5" />
               <div className="text-sm">
-                <p className="font-semibold text-white">SQLite persistente (WAL)</p>
-                <p className="text-slate-400">Triggers nativos impedem sobrecarga acima de 100% por integrante.</p>
+                <p className="font-semibold text-white">Controle automático de capacidade</p>
+                <p className="text-slate-400">Regras de validação impedem sobrecarga acima de 100% por integrante.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <ShieldCheck className="w-5 h-5 text-[#7CB0F0] shrink-0 mt-0.5" />
               <div className="text-sm">
-                <p className="font-semibold text-white">Senhas com hash scrypt e sessões verificadas</p>
-                <p className="text-slate-400">Perfis separados entre Gestor (edição completa) e Somente Consulta.</p>
+                <p className="font-semibold text-white">Acesso por perfis de permissão</p>
+                <p className="text-slate-400">Separação entre Gestor (edição completa) e Somente Consulta.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Lock className="w-5 h-5 text-[#FF7A2F] shrink-0 mt-0.5" />
               <div className="text-sm">
-                <p className="font-semibold text-white">Token mantido apenas em memória</p>
-                <p className="text-slate-400">Sem credenciais ou tokens persistidos em localStorage.</p>
+                <p className="font-semibold text-white">Sessões seguras e auditáveis</p>
+                <p className="text-slate-400">Autenticação protegida com expiração automática de sessão.</p>
               </div>
             </div>
           </div>

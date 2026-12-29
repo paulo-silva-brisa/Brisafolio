@@ -11,7 +11,6 @@ export interface AuthUser {
 export interface AuthStatus {
   needsSetup: boolean;
   envAdminConfigured: boolean;
-  userCount: number;
 }
 
 export interface Group {
@@ -140,13 +139,16 @@ export interface ProjectCapacityRow {
   memberCount: number;
 }
 
-export interface DbStats {
-  engine: string;
-  file: string;
-  journalMode: string;
-  foreignKeys: boolean;
-  counts: Record<string, number>;
-  schemaObjects: Array<{ type: string; name: string }>;
+export interface AdminSummary {
+  users: number;
+  activeSessions: number;
+  groups: number;
+  systems: number;
+  members: number;
+  projects: number;
+  allocations: number;
+  tasks: number;
+  weeklyEvents: number;
 }
 
 export interface PortfolioSnapshot {
@@ -158,7 +160,6 @@ export interface PortfolioSnapshot {
   weeklyEvents: WeeklyEvent[];
   memberCapacity: MemberCapacityRow[];
   projectCapacity: ProjectCapacityRow[];
-  dbStats: DbStats;
   updatedAt: string;
 }
 

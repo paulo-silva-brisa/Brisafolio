@@ -193,15 +193,7 @@ export const api = {
     }),
   deleteUser: (id: string) =>
     request<{ users: AuthUser[] }>(`/api/users/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  getTableRows: (tableName: string, limit = 100) =>
-    request<{
-      table: string;
-      label: string;
-      total: number;
-      returned: number;
-      columns: string[];
-      rows: Array<Record<string, unknown>>;
-    }>(`/api/db/tables/${encodeURIComponent(tableName)}?limit=${limit}`),
+  getAdminSummary: () => request<{ summary: import('./types').AdminSummary }>('/api/admin/summary'),
 
   // Exports (authenticated fetch -> Blob download)
   downloadCsv: async () => {

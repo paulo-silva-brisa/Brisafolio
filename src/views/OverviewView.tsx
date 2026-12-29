@@ -44,7 +44,7 @@ export function OverviewView({ portfolio, onNavigate, onSelectMember }: Overview
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-semibold text-white/85 tracking-wide">
-              {t('Portfólio Executivo · Banco SQLite', 'Executive Portfolio · SQLite Database', 'Portafolio Ejecutivo · Base SQLite')}
+              {t('Portfólio Executivo · Gestão de Squads', 'Executive Portfolio · Squad Management', 'Portafolio Ejecutivo · Gestión de Squads')}
             </p>
             <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight text-balance">
               {t(
@@ -189,7 +189,7 @@ export function OverviewView({ portfolio, onNavigate, onSelectMember }: Overview
                 {t('Capacidade da Equipe', 'Team Capacity', 'Capacidad del Equipo')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {t('Limite rígido de 100% por integrante validado no SQLite.', 'Strict 100% per-member cap enforced in SQLite.', 'Límite estricto del 100% por integrante validado en SQLite.')}
+                {t('Limite rígido de 100% por integrante validado automaticamente.', 'Strict 100% per-member cap enforced automatically.', 'Límite estricto del 100% por integrante validado automáticamente.')}
               </p>
             </div>
             <button

@@ -69,7 +69,7 @@ function BrisafolioApp() {
         if (active) setAuthStatus(status);
       })
       .catch(() => {
-        if (active) setLoadError('Não foi possível conectar ao servidor SQLite.');
+        if (active) setLoadError('Não foi possível conectar ao servidor.');
       })
       .finally(() => {
         if (active) setLoadingInit(false);
@@ -90,14 +90,14 @@ function BrisafolioApp() {
         setUser(null);
         setPortfolio(null);
       } else {
-        setLoadError(err instanceof ApiError ? err.message : 'Erro ao carregar dados do SQLite.');
+        setLoadError(err instanceof ApiError ? err.message : 'Erro ao carregar dados do portfólio.');
       }
     }
   }, []);
 
   const handleAuthenticated = async (authUser: AuthUser) => {
     setUser(authUser);
-    setAuthStatus((prev) => (prev ? { ...prev, needsSetup: false, userCount: Math.max(1, prev.userCount) } : prev));
+    setAuthStatus((prev) => (prev ? { ...prev, needsSetup: false } : prev));
     await loadPortfolio();
     if (window.location.pathname === '/login') {
       navigate('overview');
@@ -121,7 +121,7 @@ function BrisafolioApp() {
   if (loadingInit) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F6F8FC] dark:bg-[#060E1C] text-[#0B1E3F] dark:text-white">
-        <p className="text-sm font-medium">Conectando ao banco de dados SQLite...</p>
+        <p className="text-sm font-medium">Carregando brisafólio...</p>
       </div>
     );
   }
@@ -238,7 +238,7 @@ function BrisafolioApp() {
             ...primaryNav,
             { id: 'weekly' as AppRoute, label: t('Resumo Semanal', 'Weekly Summary', 'Resumen Semanal') },
             { id: 'dashboard' as AppRoute, label: 'Dashboard' },
-            { id: 'auth-admin' as AppRoute, label: 'SQLite & Auth' },
+            { id: 'auth-admin' as AppRoute, label: t('Acessos', 'Access', 'Accesos') },
           ].map((item) => (
             <button
               key={item.id}
@@ -291,7 +291,7 @@ function BrisafolioApp() {
               }`}
             >
               <Database className="w-3.5 h-3.5" />
-              SQLite &amp; Auth
+              {t('Acessos', 'Access', 'Accesos')}
             </button>
           </div>
 
@@ -347,7 +347,7 @@ function BrisafolioApp() {
         )}
 
         {!portfolio ? (
-          <div className="py-16 text-center text-sm text-slate-500">Carregando portfólio do SQLite...</div>
+          <div className="py-16 text-center text-sm text-slate-500">Carregando portfólio...</div>
         ) : route === 'overview' ? (
           <OverviewView
             portfolio={portfolio}
@@ -385,7 +385,7 @@ function BrisafolioApp() {
       </main>
 
       <footer className="border-t border-[#E2E8F2] dark:border-[#1F3454] py-4 px-4 sm:px-6 text-center text-xs text-slate-500 dark:text-slate-400">
-        brisafólio · Portfólio de Squads &amp; Capacidade · Dados persistidos em SQLite
+        brisafólio · Portfólio de Squads &amp; Capacidade
       </footer>
 
       <AccessibilityModal />

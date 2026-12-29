@@ -112,7 +112,7 @@ export function QuickTransferModal({
         </div>
 
         <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
-          Transfere dedicação em uma transação atômica no SQLite, mantendo o teto de 100%.
+          Transfere dedicação entre projetos mantendo o limite máximo de 100% por integrante.
         </p>
 
         {error && (

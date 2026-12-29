@@ -72,7 +72,7 @@ export function ManagerHubView({
     try {
       const next = await api.upsertAllocation({ projectId, memberId, pct });
       onUpdated(next);
-      setFeedback({ type: 'ok', text: `Alocação atualizada no SQLite (${pct}%).` });
+      setFeedback({ type: 'ok', text: `Alocação atualizada (${pct}%).` });
     } catch (err) {
       setFeedback({
         type: 'error',
@@ -119,7 +119,7 @@ export function ManagerHubView({
       });
       onUpdated(next);
       setTaskTitle('');
-      setFeedback({ type: 'ok', text: 'Tarefa criada e salva no SQLite.' });
+      setFeedback({ type: 'ok', text: 'Tarefa criada com sucesso.' });
     } catch (err) {
       setFeedback({ type: 'error', text: err instanceof ApiError ? err.message : 'Erro ao criar tarefa.' });
     }
@@ -154,7 +154,7 @@ export function ManagerHubView({
             Central do Gestor
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Planilha editável com limite de 100% garantido por trigger SQLite, tarefas e status inline.
+            Planilha editável com limite máximo de 100% por integrante, tarefas e status inline.
           </p>
         </div>
 
@@ -213,7 +213,7 @@ export function ManagerHubView({
               Planilha de Alocação (Integrante × Projeto)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Edite qualquer célula (%) e saia do campo para gravar. O SQLite recusa automaticamente se o total passar de 100%.
+              Edite qualquer célula (%) e saia do campo para gravar. O sistema bloqueia automaticamente totais acima de 100%.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -455,7 +455,7 @@ export function ManagerHubView({
         <section className="lg:col-span-5 rounded-xl bg-white dark:bg-[#0D1B32] border border-[#E2E8F2] dark:border-[#1F3454] p-5 space-y-6">
           <div>
             <h2 className="text-base font-bold text-[#0B1E3F] dark:text-white mb-1">Status de projetos</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Atualização rápida salva no SQLite.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Atualização rápida de status.</p>
             <div className="divide-y divide-[#EEF2F8] dark:divide-[#1F3454] max-h-[200px] overflow-y-auto">
               {portfolio.projects.slice(0, 10).map((p) => (
                 <div key={p.id} className="py-2 flex items-center justify-between gap-2 text-sm">
