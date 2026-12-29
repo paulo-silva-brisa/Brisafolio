@@ -101,6 +101,8 @@ export interface ProjectTask {
 export interface ProjectAllocation {
   memberId: string;
   pct: number; // 5..100
+  startDate?: string; // YYYY-MM-DD (início da alocação)
+  endDate?: string; // YYYY-MM-DD (fim da alocação)
 }
 
 export interface Project {

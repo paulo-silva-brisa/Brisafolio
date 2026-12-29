@@ -149,8 +149,11 @@ CREATE TABLE project_allocations (
   member_id         UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
   pct               SMALLINT NOT NULL CHECK (pct BETWEEN 5 AND 100),
   assigned_role     VARCHAR(120),
+  start_date        DATE,
+  end_date          DATE,
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  PRIMARY KEY (project_id, member_id)
+  PRIMARY KEY (project_id, member_id),
+  CONSTRAINT chk_allocation_dates CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date)
 );
 
 -- Trigger que garante integridade da regra máxima de 100% por integrante

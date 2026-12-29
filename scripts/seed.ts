@@ -58,6 +58,43 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
+// Valida integridade referencial (chaves estrangeiras)
+const memberIds = new Set(state.members.map((m) => m.id));
+const groupIds = new Set(state.groups.map((g) => g.id));
+const projectIds = new Set(state.projects.map((p) => p.id));
+
+const refErrors: string[] = [];
+for (const g of state.groups) {
+  if (g.leadId && !memberIds.has(g.leadId)) {
+    refErrors.push(`Squad ${g.id} aponta para líder inexistente: ${g.leadId}`);
+  }
+}
+for (const p of state.projects) {
+  if (!groupIds.has(p.groupId)) {
+    refErrors.push(`Projeto ${p.id} aponta para squad inexistente: ${p.groupId}`);
+  }
+  for (const al of p.allocations) {
+    if (!memberIds.has(al.memberId)) {
+      refErrors.push(`Alocação no projeto ${p.id} aponta para integrante inexistente: ${al.memberId}`);
+    }
+  }
+}
+for (const ev of state.weeklyEvents) {
+  if (ev.groupId && !groupIds.has(ev.groupId)) {
+    refErrors.push(`Evento ${ev.id} aponta para squad inexistente: ${ev.groupId}`);
+  }
+  if (ev.projectId && !projectIds.has(ev.projectId)) {
+    refErrors.push(`Evento ${ev.id} aponta para projeto inexistente: ${ev.projectId}`);
+  }
+  if (ev.memberId && !memberIds.has(ev.memberId)) {
+    refErrors.push(`Evento ${ev.id} aponta para integrante inexistente: ${ev.memberId}`);
+  }
+}
+if (refErrors.length > 0) {
+  console.error('Erro de integridade referencial no seed:\n- ' + refErrors.join('\n- '));
+  process.exit(1);
+}
+
 const unassigned = Array.from(totals.values()).filter((pct) => pct === 0).length;
 
 // Gera SQL compatível com database/schema.sql
@@ -112,8 +149,8 @@ lines.push('', '-- 5. Alocações (respeitando teto máximo de 100%)');
 for (const p of state.projects) {
   for (const al of p.allocations) {
     lines.push(
-      `INSERT INTO project_allocations (project_id, member_id, pct)` +
-        ` VALUES (${sqlStr(stableUuid(p.id))}, ${sqlStr(stableUuid(al.memberId))}, ${al.pct})` +
+      `INSERT INTO project_allocations (project_id, member_id, pct, start_date, end_date)` +
+        ` VALUES (${sqlStr(stableUuid(p.id))}, ${sqlStr(stableUuid(al.memberId))}, ${al.pct}, ${sqlStr(al.startDate ?? p.startDate)}, ${sqlStr(al.endDate ?? p.dueDate)})` +
         ' ON CONFLICT (project_id, member_id) DO NOTHING;'
     );
   }

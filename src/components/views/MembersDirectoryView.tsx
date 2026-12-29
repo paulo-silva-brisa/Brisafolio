@@ -323,11 +323,8 @@ export const MembersDirectoryView: React.FC<MembersDirectoryViewProps> = ({
                 className="bg-white rounded-[30px] border border-[#E2E8F2] hover:border-[#FF5A00] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] hover:shadow-[0_14px_32px_-6px_rgba(255,90,0,0.14)] overflow-hidden flex flex-col justify-between cursor-pointer transition-all duration-300 group"
               >
                 {/* Badge Top Ribbon in Navy→Blue→Orange gradient */}
-                <div className="h-[68px] bg-gradient-to-r from-[#0B1E3F] via-[#1D549B] to-[#FF5A00]/90 relative px-5 flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-white/95 truncate pr-2">
-                    {m.department}
-                  </span>
-                  <span className="text-[11px] font-bold text-white/90 flex items-center gap-1 shrink-0 max-w-[140px]">
+                <div className="h-[68px] bg-gradient-to-r from-[#0B1E3F] via-[#1D549B] to-[#FF5A00]/90 relative px-5 flex items-center justify-end">
+                  <span className="text-[11px] font-bold text-white/90 flex items-center gap-1 shrink-0 max-w-[160px]">
                     <MapPin className="w-3 h-3 shrink-0" />
                     <span className="truncate">{m.unit}</span>
                   </span>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -7,9 +7,11 @@ import {
   Layers,
   Pencil,
   Plus,
+  Search,
   Trash2,
   UserCheck,
   Users,
+  X,
 } from 'lucide-react';
 import { BrisafolioState, Member, ResponsibleGroup } from '../../types/brisafolio';
 import {
@@ -46,11 +48,35 @@ export const GroupsView: React.FC<GroupsViewProps> = ({
   onOpenMemberProfile,
 }) => {
   const { t } = usePreferences();
+  const [search, setSearch] = useState('');
+
   const totalFtePortfolio =
     state.projects.reduce(
       (sum, p) => sum + p.allocations.reduce((s, a) => s + a.pct, 0),
       0
     ) / 100;
+
+  const filteredGroups = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    if (!q) return state.groups;
+    return state.groups.filter((grp) => {
+      const lead = state.members.find((m) => m.id === grp.leadId);
+      const groupProjects = state.projects.filter((p) => p.groupId === grp.id);
+      const memberNames = groupProjects.flatMap((p) =>
+        p.allocations
+          .map((a) => state.members.find((m) => m.id === a.memberId)?.name ?? '')
+      );
+      return (
+        grp.name.toLowerCase().includes(q) ||
+        grp.area.toLowerCase().includes(q) ||
+        grp.mission.toLowerCase().includes(q) ||
+        (grp.status ?? 'Ativa').toLowerCase().includes(q) ||
+        (lead?.name.toLowerCase().includes(q) ?? false) ||
+        groupProjects.some((p) => p.title.toLowerCase().includes(q)) ||
+        memberNames.some((n) => n.toLowerCase().includes(q))
+      );
+    });
+  }, [search, state.groups, state.members, state.projects]);
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -89,12 +115,9 @@ export const GroupsView: React.FC<GroupsViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
         <div className="bg-white rounded-3xl p-5 border border-[#C9DCF3] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500">Squads cadastradas</p>
+            <p className="text-xs font-bold text-slate-500">Total de equipes</p>
             <p className="font-display text-3xl font-bold text-[#0B1E3F] mt-1 tabular-nums">
-              {state.groups.filter((g) => (g.status ?? 'Ativa') === 'Ativa').length}
-            </p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              ativas de {state.groups.length} no portfólio
+              {state.groups.length}
             </p>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-[#EEF4FC] text-[#1D549B] flex items-center justify-center">
@@ -108,7 +131,6 @@ export const GroupsView: React.FC<GroupsViewProps> = ({
             <p className="font-display text-3xl font-bold text-[#E64D00] mt-1 tabular-nums">
               {state.projects.length}
             </p>
-            <p className="text-xs text-slate-500 mt-0.5">Vinculados a um grupo</p>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-[#FFF3EB] text-[#FF5A00] flex items-center justify-center">
             <FolderKanban className="w-5 h-5" />
@@ -121,7 +143,6 @@ export const GroupsView: React.FC<GroupsViewProps> = ({
             <p className="font-display text-3xl font-bold text-[#1D549B] mt-1 tabular-nums">
               {totalFtePortfolio.toFixed(1).replace('.', ',')} FTE
             </p>
-            <p className="text-xs text-slate-500 mt-0.5">Somando todos os projetos</p>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-[#EEF4FC] text-[#0B1E3F] flex items-center justify-center">
             <Users className="w-5 h-5" />
@@ -129,9 +150,61 @@ export const GroupsView: React.FC<GroupsViewProps> = ({
         </div>
       </div>
 
+      {/* Search Bar */}
+      <div className="bg-white rounded-[28px] p-4 sm:p-5 border border-[#E2E8F2] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="relative flex-1">
+          <Search
+            className="w-4 h-4 text-[#FF5A00] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar grupo por nome, área, missão, líder, projeto ou integrante..."
+            aria-label="Buscar grupos"
+            className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-[#FAFBFD] border border-[#E2E8F2] text-xs font-medium text-[#0B1E3F] focus:outline-none focus:border-[#FF5A00] focus:bg-white transition-colors"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Limpar busca"
+              className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-[#FF5A00] hover:bg-[#FFF3EB] absolute right-2.5 top-1/2 -translate-y-1/2 transition-colors"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 text-xs font-semibold text-slate-500 px-1">
+          <span>
+            {filteredGroups.length} de {state.groups.length}{' '}
+            {state.groups.length === 1 ? 'equipe' : 'equipes'}
+          </span>
+        </div>
+      </div>
+
       {/* Groups Cards Grid */}
+      {filteredGroups.length === 0 ? (
+        <div className="bg-white rounded-[28px] border border-[#E2E8F2] p-10 text-center space-y-3">
+          <p className="text-sm font-bold text-[#0B1E3F]">
+            Nenhuma equipe encontrada para &ldquo;{search.trim()}&rdquo;.
+          </p>
+          <p className="text-xs text-slate-500">
+            Tente buscar por outro nome, área, missão, líder, projeto ou integrante.
+          </p>
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EEF4FC] hover:bg-[#1D549B] text-[#1D549B] hover:text-white text-xs font-bold transition-colors"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+            Limpar busca
+          </button>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {state.groups.map((grp) => {
+        {filteredGroups.map((grp) => {
           const accent = getGroupAccentClasses(grp.accent);
           const lead = state.members.find((m) => m.id === grp.leadId);
           const groupProjects = state.projects
@@ -433,6 +506,7 @@ export const GroupsView: React.FC<GroupsViewProps> = ({
           );
         })}
       </div>
+      )}
     </div>
   );
 };

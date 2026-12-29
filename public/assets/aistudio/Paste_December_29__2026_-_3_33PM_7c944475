@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hackathon Portfólio de Squads</title>
+    <meta
+      name="description"
+      content="Desafio do hackathon dos jovens aprendizes: construir um sistema de portfólio de squads."
+    />
+    <style>
+      /* ============================================================
+   TOKENS — mesmo design system do adlc-fluxo.html
+   ============================================================ */
+      :root {
+        --mono:
+          ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+          "Liberation Mono", monospace;
+        --sans:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+
+        --bg: #f1f3f2;
+        --grid: rgba(18, 22, 26, 0.055);
+        --surface: #ffffff;
+        --surface-2: #e7eae9;
+        --ink: #12161a;
+        --dim: #5a646c;
+        --faint: #8b959c;
+        --rule: #cbd1d0;
+        --hard: #12161a;
+
+        --signal: #f25c05;
+        --signal-text: #be4104;
+        --signal-soft: rgba(242, 92, 5, 0.1);
+        --pass: #0c7f58;
+        --block: #be2a1e;
+        --gov: #5343b8;
+
+        --shadow:
+          0 1px 0 rgba(18, 22, 26, 0.04),
+          0 10px 26px -22px rgba(18, 22, 26, 0.35);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0f1215;
+          --grid: rgba(231, 233, 236, 0.05);
+          --surface: #161a1f;
+          --surface-2: #1e242a;
+          --ink: #e9ecee;
+          --dim: #98a2ab;
+          --faint: #6f7b84;
+          --rule: #2a3138;
+          --hard: #e9ecee;
+          --signal: #ff7a2e;
+          --signal-text: #ff9354;
+          --signal-soft: rgba(255, 122, 46, 0.12);
+          --pass: #3fcb92;
+          --block: #ff6b5c;
+          --gov: #a79bff;
+          --shadow:
+            0 1px 0 rgba(0, 0, 0, 0.4), 0 14px 30px -24px rgba(0, 0, 0, 0.9);
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0f1215;
+        --grid: rgba(231, 233, 236, 0.05);
+        --surface: #161a1f;
+        --surface-2: #1e242a;
+        --ink: #e9ecee;
+        --dim: #98a2ab;
+        --faint: #6f7b84;
+        --rule: #2a3138;
+        --hard: #e9ecee;
+        --signal: #ff7a2e;
+        --signal-text: #ff9354;
+        --signal-soft: rgba(255, 122, 46, 0.12);
+        --pass: #3fcb92;
+        --block: #ff6b5c;
+        --gov: #a79bff;
+        --shadow:
+          0 1px 0 rgba(0, 0, 0, 0.4), 0 14px 30px -24px rgba(0, 0, 0, 0.9);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 1rem/1.6 var(--sans);
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 32px 32px;
+        background-position: -1px -1px;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      p,
+      ul,
+      ol,
+      figure {
+        margin: 0;
+      }
+      ul,
+      ol {
+        padding: 0;
+        list-style: none;
+      }
+      a {
+        color: inherit;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--signal);
+        outline-offset: 3px;
+        border-radius: 2px;
+      }
+      section[id] {
+        scroll-margin-top: 60px;
+      }
+
+      .wrap {
+        max-width: 1180px;
+        margin-inline: auto;
+        padding-inline: 24px;
+      }
+      .section {
+        padding-block: clamp(52px, 7.5vw, 100px);
+        border-top: 1px solid var(--rule);
+      }
+      .eyebrow {
+        font: 600 0.688rem/1 var(--mono);
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .h2 {
+        font: 700 clamp(1.45rem, 3.1vw, 2.15rem)/1.04 var(--mono);
+        letter-spacing: -0.025em;
+        text-transform: uppercase;
+      }
+      .h3 {
+        font: 700 0.95rem/1.2 var(--mono);
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+      }
+      .lede {
+        color: var(--dim);
+        max-width: 62ch;
+        font-size: 1.03rem;
+      }
+      .sec-head {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: clamp(28px, 4vw, 44px);
+      }
+      .sub {
+        margin: clamp(36px, 5vw, 52px) 0 16px;
+      }
+
+      /* marcas de registro */
+      .panel {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--rule);
+        box-shadow: var(--shadow);
+      }
+      .panel::before,
+      .panel::after {
+        content: "";
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        pointer-events: none;
+      }
+      .panel::before {
+        top: -1px;
+        left: -1px;
+        border-top: 2px solid var(--hard);
+        border-left: 2px solid var(--hard);
+      }
+      .panel::after {
+        bottom: -1px;
+        right: -1px;
+        border-bottom: 2px solid var(--hard);
+        border-right: 2px solid var(--hard);
+      }
+
+      /* MASTHEAD */
+      .masthead {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--rule);
+      }
+      .masthead__in {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        min-height: 54px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 700 0.8rem/1 var(--mono);
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .brand__mark {
+        width: 14px;
+        height: 14px;
+        background: var(--signal);
+        clip-path: polygon(0 0, 100% 0, 100% 65%, 65% 100%, 0 100%);
+      }
+      .masthead__nav {
+        display: flex;
+        gap: 18px;
+        margin-left: auto;
+        font: 500 0.75rem/1 var(--mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .masthead__nav a {
+        color: var(--dim);
+        text-decoration: none;
+        padding-block: 6px;
+      }
+      .masthead__nav a:hover {
+        color: var(--signal-text);
+      }
+      .theme {
+        margin-left: auto;
+        border: 1px solid var(--rule);
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        font-size: 0.8rem;
+        color: var(--dim);
+      }
+      .masthead__nav + .theme {
+        margin-left: 0;
+      }
+      .theme:hover {
+        border-color: var(--hard);
+        color: var(--ink);
+      }
+      @media (max-width: 760px) {
+        .masthead__nav {
+          display: none;
+        }
+        .theme {
+          margin-left: auto !important;
+        }
+      }
+
+      /* HERO */
+      .hero {
+        padding-block: clamp(52px, 8vw, 92px) 0;
+        border-top: 0;
+      }
+      .hero__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+        gap: clamp(28px, 5vw, 64px);
+        align-items: start;
+      }
+      .hero h1 {
+        font: 700 clamp(2.1rem, 6.2vw, 4.1rem)/0.96 var(--mono);
+        letter-spacing: -0.045em;
+        text-transform: uppercase;
+        margin-block: 18px 20px;
+      }
+      .hero h1 em {
+        font-style: normal;
+        color: var(--signal-text);
+      }
+      .hero__deck {
+        color: var(--dim);
+        max-width: 52ch;
+        font-size: 1.06rem;
+      }
+      .hero__facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 22px;
+        margin-top: 34px;
+        font: 500 0.72rem/1.4 var(--mono);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .hero__facts b {
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .atom__bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 13px;
+        border-bottom: 1px solid var(--rule);
+        background: var(--surface-2);
+        font: 500 0.68rem/1 var(--mono);
+        letter-spacing: 0.04em;
+        color: var(--dim);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .atom__dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--signal);
+        flex: none;
+      }
+      .atom__q {
+        padding: 22px 18px;
+        font: 700 clamp(1.15rem, 2.4vw, 1.5rem)/1.25 var(--mono);
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+      }
+      .atom__q em {
+        font-style: normal;
+        color: var(--signal-text);
+      }
+      .atom__note {
+        border-top: 1px solid var(--rule);
+        padding: 13px 18px;
+        font-size: 0.88rem;
+        color: var(--dim);
+      }
+      .atom__note b {
+        color: var(--ink);
+      }
+
+      .strip {
+        margin-top: clamp(40px, 6vw, 72px);
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+        background: var(--surface);
+      }
+      .strip__in {
+        display: flex;
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+      .strip a {
+        flex: 1 0 auto;
+        min-width: 118px;
+        padding: 14px 16px;
+        border-right: 1px solid var(--rule);
+        text-decoration: none;
+        display: block;
+      }
+      .strip a:last-child {
+        border-right: 0;
+      }
+      .strip a:hover {
+        background: var(--signal-soft);
+      }
+      .strip__n {
+        font: 700 0.68rem/1 var(--mono);
+        letter-spacing: 0.1em;
+        color: var(--signal-text);
+      }
+      .strip__t {
+        display: block;
+        margin-top: 7px;
+        font: 600 0.78rem/1.2 var(--mono);
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+      }
+      @media (max-width: 880px) {
+        .hero__grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* tabela chave/valor */
+      .cmp {
+        display: grid;
+        gap: 1px;
+        background: var(--rule);
+        border: 1px solid var(--rule);
+      }
+      .cmp__row {
+        display: grid;
+        grid-template-columns: minmax(150px, 0.6fr) minmax(0, 1.4fr);
+        gap: 1px;
+        background: var(--rule);
+      }
+      .cmp__row--head .cmp__k,
+      .cmp__row--head .cmp__v {
+        background: var(--surface-2);
+        font: 600 0.66rem/1 var(--mono);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--faint);
+        padding-block: 12px;
+      }
+      .cmp__k,
+      .cmp__v {
+        background: var(--surface);
+        padding: 15px 16px;
+      }
+      .cmp__k {
+        font: 600 0.74rem/1.3 var(--mono);
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+      .cmp__v {
+        font-size: 0.93rem;
+        color: var(--ink);
+      }
+      @media (max-width: 560px) {
+        .cmp__row {
+          grid-template-columns: 1fr;
+        }
+        .cmp__k {
+          padding-bottom: 4px;
+        }
+        .cmp__v {
+          padding-top: 4px;
+        }
+        .cmp__row--head {
+          display: none;
+        }
+      }
+
+      /* MVP */
+      .mvp {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
+        border-top: 1px solid var(--rule);
+        border-left: 1px solid var(--rule);
+      }
+      .mvp li {
+        background: var(--surface);
+        padding: 17px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        border-right: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      .mvp__n {
+        font: 700 0.68rem/1 var(--mono);
+        letter-spacing: 0.12em;
+        color: var(--signal-text);
+      }
+      .mvp__t {
+        font: 700 0.84rem/1.15 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+      }
+      .mvp__d {
+        font-size: 0.88rem;
+        color: var(--dim);
+      }
+
+      /* datas */
+      .weeks {
+        display: grid;
+        gap: 1px;
+        background: var(--rule);
+        border: 1px solid var(--rule);
+      }
+      .week {
+        background: var(--surface);
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 16px;
+        align-items: baseline;
+      }
+      .week__k {
+        font: 700 0.78rem/1.4 var(--mono);
+        letter-spacing: 0.06em;
+        color: var(--signal-text);
+        white-space: nowrap;
+        text-transform: uppercase;
+      }
+      .week__v {
+        font-size: 0.95rem;
+        color: var(--ink);
+      }
+      .week--key {
+        background: var(--signal-soft);
+      }
+      @media (max-width: 480px) {
+        .week {
+          grid-template-columns: 1fr;
+          gap: 4px;
+        }
+      }
+
+      .thesis {
+        padding: 20px 22px;
+        border-left: 3px solid var(--signal);
+        background: var(--surface);
+        font: 600 clamp(1rem, 2.1vw, 1.22rem)/1.45 var(--sans);
+        max-width: 820px;
+      }
+
+      /* FOOTER */
+      .foot {
+        border-top: 1px solid var(--rule);
+        background: var(--surface);
+        padding-block: 24px 32px;
+      }
+      .foot__end {
+        font: 500 0.72rem/1.6 var(--mono);
+        letter-spacing: 0.04em;
+        color: var(--faint);
+        text-transform: uppercase;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+          background-image: none;
+        }
+        .masthead {
+          position: static;
+        }
+        .theme,
+        .strip {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="wrap masthead__in">
+        <a class="brand" href="#top"
+          ><span class="brand__mark" aria-hidden="true"></span>Brisanet ·
+          Hackathon</a
+        >
+        <nav class="masthead__nav" aria-label="Seções">
+          <a href="#desafio">Desafio</a>
+          <a href="#regras">Regras</a>
+          <a href="#datas">Datas</a>
+          <a href="#apresentacao">Apresentação</a>
+        </nav>
+        <button
+          class="theme"
+          id="theme"
+          type="button"
+          aria-label="Alternar tema claro/escuro"
+        >
+          ◐
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="section hero">
+        <div class="wrap hero__grid">
+          <div>
+            <p class="eyebrow">Hackathon · Jovens Aprendizes</p>
+            <h1>Portfólio de <em>Squads</em>.</h1>
+            <p class="hero__deck">
+              Durante o ano vocês viram como a gente constrói software por aqui.
+              Agora queremos ver vocês fazendo: um sistema do zero, em equipe,
+              do primeiro rascunho à demo.
+            </p>
+            <p class="hero__facts">
+              <span><b>21 dez.</b> kickoff</span>
+              <span><b>6 jan.</b> entrega</span>
+              <span><b>8 jan.</b> banca</span>
+              <span><b>3 a 5</b> por equipe</span>
+            </p>
+          </div>
+
+          <figure class="panel">
+            <figcaption class="atom__bar">
+              <span class="atom__dot" aria-hidden="true"></span>a pergunta do
+              gestor
+            </figcaption>
+            <p class="atom__q">
+              Quem está em qual squad, trabalhando em quê, e onde há
+              <em>gargalo de gente</em>?
+            </p>
+            <p class="atom__note">
+              <b>O sistema existe para responder isso.</b> Todo o resto é
+              decisão de vocês.
+            </p>
+          </figure>
+        </div>
+
+        <div class="strip">
+          <div class="wrap">
+            <nav class="strip__in" aria-label="Seções">
+              <a href="#desafio"
+                ><span class="strip__n">01</span
+                ><span class="strip__t">Desafio</span></a
+              >
+              <a href="#mvp"
+                ><span class="strip__n">02</span
+                ><span class="strip__t">MVP</span></a
+              >
+              <a href="#regras"
+                ><span class="strip__n">03</span
+                ><span class="strip__t">Regras</span></a
+              >
+              <a href="#datas"
+                ><span class="strip__n">04</span
+                ><span class="strip__t">Datas</span></a
+              >
+              <a href="#apresentacao"
+                ><span class="strip__n">05</span
+                ><span class="strip__t">Apresentação</span></a
+              >
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="desafio">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="eyebrow">01 · O desafio</p>
+            <h2 class="h2">Portfólio de Squads</h2>
+            <p class="lede">
+              Um portfólio de squads é um sistema de gerenciamento de pessoas e
+              projetos. Ele reúne num só lugar as equipes da empresa, quem faz
+              parte de cada uma, quanto do tempo de cada pessoa está
+              comprometido e em quais projetos cada squad está trabalhando.
+            </p>
+            <p class="lede">
+              Hoje essa informação costuma ficar espalhada em planilhas, quadros
+              e conversas. Com o portfólio, um gestor abre uma tela e entende
+              como o time está distribuído e onde falta ou sobra gente.
+            </p>
+          </div>
+
+          <h3 class="h3 sub" style="margin-top: 0">Para que o gestor usa</h3>
+          <ul
+            class="mvp"
+            style="
+              grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+              margin-bottom: clamp(36px, 5vw, 52px);
+            "
+          >
+            <li>
+              <span class="mvp__n">Pessoas</span
+              ><span class="mvp__t">Enxergar o time</span
+              ><span class="mvp__d"
+                >Ver quem está em cada squad, com qual papel e quais
+                habilidades. E quem está sem squad.</span
+              >
+            </li>
+            <li>
+              <span class="mvp__n">Alocação</span
+              ><span class="mvp__t">Planejar a capacidade</span
+              ><span class="mvp__d"
+                >Saber quanto do tempo de cada pessoa já está comprometido antes
+                de mover alguém de squad.</span
+              >
+            </li>
+            <li>
+              <span class="mvp__n">Projetos</span
+              ><span class="mvp__t">Acompanhar o trabalho</span
+              ><span class="mvp__d"
+                >Ver quais projetos cada squad toca, em que status estão e quais
+                estão em risco por falta de gente.</span
+              >
+            </li>
+          </ul>
+
+          <h3 class="h3" style="margin-bottom: 16px">Entidades mínimas</h3>
+          <p class="lede" style="margin-bottom: 16px">
+            Os campos são sugestões.
+          </p>
+
+          <div class="cmp" role="table" aria-label="Entidades mínimas">
+            <div class="cmp__row cmp__row--head" role="row">
+              <div class="cmp__k" role="columnheader">Entidade</div>
+              <div class="cmp__v" role="columnheader">Campos sugeridos</div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Squad</div>
+              <div class="cmp__v" role="cell">
+                nome, missão, área, líder, status (ativa, pausada, encerrada)
+              </div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Pessoa</div>
+              <div class="cmp__v" role="cell">
+                nome, papel (dev, QA, PO, design, dados), senioridade,
+                habilidades, avatar fictício
+              </div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Alocação</div>
+              <div class="cmp__v" role="cell">
+                pessoa, squad, percentual de dedicação, data de início e fim
+              </div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Projeto / iniciativa</div>
+              <div class="cmp__v" role="cell">
+                nome, squad responsável, objetivo, status, prazo, prioridade
+              </div>
+            </div>
+          </div>
+
+          <h3 class="h3 sub" id="mvp">MVP obrigatório</h3>
+          <ol class="mvp">
+            <li>
+              <span class="mvp__n">01</span><span class="mvp__t">Cadastros</span
+              ><span class="mvp__d"
+                >CRUD de squads, pessoas e projetos, com validação de
+                campos.</span
+              >
+            </li>
+            <li>
+              <span class="mvp__n">02</span><span class="mvp__t">Alocação</span
+              ><span class="mvp__d"
+                >Alocar e desalocar pessoas em squads, com percentual; impedir
+                alocação total acima de 100% por pessoa.</span
+              >
+            </li>
+            <li>
+              <span class="mvp__n">03</span><span class="mvp__t">Portfólio</span
+              ><span class="mvp__d"
+                >Todas as squads com membros e projetos.</span
+              >
+            </li>
+            <li>
+              <span class="mvp__n">04</span
+              ><span class="mvp__t">Detalhe da squad</span
+              ><span class="mvp__d"
+                >Membros, papéis, projetos e capacidade total.</span
+              >
+            </li>
+            <li>
+              <span class="mvp__n">05</span
+              ><span class="mvp__t">Busca e filtros</span
+              ><span class="mvp__d"
+                >Por squad, papel, habilidade e status do projeto.</span
+              >
+            </li>
+            <li>
+              <span class="mvp__n">06</span><span class="mvp__t">Dashboard</span
+              ><span class="mvp__d"
+                >Total de pessoas, squads, projetos por status e pessoas sem
+                alocação.</span
+              >
+            </li>
+            <li>
+              <span class="mvp__n">07</span><span class="mvp__t">Seed</span
+              ><span class="mvp__d"
+                >Dados fictícios com um comando: mínimo 6 squads, 40 pessoas e
+                15 projetos.</span
+              >
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="regras">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="eyebrow">03 · Regras do jogo</p>
+            <h2 class="h2">Como funciona</h2>
+          </div>
+          <div class="cmp" role="table" aria-label="Regras do jogo">
+            <div class="cmp__row cmp__row--head" role="row">
+              <div class="cmp__k" role="columnheader">Regra</div>
+              <div class="cmp__v" role="columnheader">Como funciona</div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Equipes</div>
+              <div class="cmp__v" role="cell">
+                3 a 5 aprendizes por equipe, formadas no kickoff. Cada equipe
+                escolhe um nome.
+              </div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Autogestão</div>
+              <div class="cmp__v" role="cell">
+                A equipe define papéis (PO, dev, QA, tech lead), ritos e divisão
+                de tarefas. Não há líder indicado pela empresa. Os papéis ficam
+                registrados no README.
+              </div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Tecnologia</div>
+              <div class="cmp__v" role="cell">
+                Livre: linguagem, framework, banco e biblioteca de UI. A escolha
+                é justificada em um ADR.
+              </div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Execução</div>
+              <div class="cmp__v" role="cell">
+                Precisa rodar local, numa máquina limpa, seguindo só o README.
+                Nada de serviço pago ou nuvem obrigatória.
+              </div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Dados</div>
+              <div class="cmp__v" role="cell">
+                100% fictícios, gerados por seed. Proibido usar nome, e-mail,
+                CPF ou foto de colaborador real (LGPD).
+              </div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Uso de IA</div>
+              <div class="cmp__v" role="cell">
+                Permitido, como no dia a dia. Todo artefato gerado com IA
+                precisa ser revisado e defendido pela equipe na banca.
+              </div>
+            </div>
+            <div class="cmp__row" role="row">
+              <div class="cmp__k" role="cell">Prazo</div>
+              <div class="cmp__v" role="cell">
+                Código congelado em 6 jan. 2027, 23h59. O que for feito depois
+                disso não conta.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="datas">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="eyebrow">04 · Datas</p>
+            <h2 class="h2">Três marcos</h2>
+          </div>
+          <div class="weeks">
+            <div class="week">
+              <span class="week__k">21 dez. 2026</span
+              ><span class="week__v">Kickoff e formação das equipes</span>
+            </div>
+            <div class="week">
+              <span class="week__k">6 jan. 2027</span
+              ><span class="week__v">Prazo final de entrega</span>
+            </div>
+            <div class="week week--key">
+              <span class="week__k">8 jan. 2027</span
+              ><span class="week__v">Apresentação para a banca</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="apresentacao">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="eyebrow">05 · Na apresentação</p>
+            <h2 class="h2">Resultado e caminho</h2>
+          </div>
+          <p class="thesis">
+            Cada equipe mostra o sistema funcionando e conta como chegou até
+            ele. A banca vai olhar o resultado e, principalmente, o caminho:
+            tudo o que vocês produzirem pelo caminho conta.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <p class="foot__end">
+          Hackathon dos jovens aprendizes · dez. 2026 – jan. 2027
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var saved = localStorage.getItem("adlc-theme");
+          if (saved) root.setAttribute("data-theme", saved);
+        } catch (e) {}
+        document.getElementById("theme").addEventListener("click", function () {
+          var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var current =
+            root.getAttribute("data-theme") || (dark ? "dark" : "light");
+          var next = current === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("adlc-theme", next);
+          } catch (e) {}
+        });
+      })();
+    </script>
+  </body>
+</html>

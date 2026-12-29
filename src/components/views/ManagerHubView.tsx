@@ -9,21 +9,26 @@ import {
   FolderKanban,
   Lock,
   Plus,
+  Search,
   Server,
   ShieldCheck,
   Table2,
   Trash2,
   Unlock,
   Users,
+  X,
 } from 'lucide-react';
 import {
   BrisafolioState,
+  Department,
   Project,
   ProjectStatus,
   ProjectTask,
+  RoleCategory,
   SystemStatus,
   TaskStatus,
 } from '../../types/brisafolio';
+import { DEPARTMENTS, ROLE_CATEGORIES } from '../../data/brisafolioData';
 import {
   getMemberTotalAllocation,
   getStatusStyle,
@@ -72,6 +77,11 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
   const [taskAssigneeId, setTaskAssigneeId] = useState(state.members[0]?.id ?? '');
   const [taskPriority, setTaskPriority] = useState<'Alta' | 'Média' | 'Baixa'>('Média');
   const [capacityFilter, setCapacityFilter] = useState<'all' | 'full' | 'high' | 'free'>('all');
+  const [roleCategoryFilter, setRoleCategoryFilter] = useState<'all' | RoleCategory>('all');
+  const [deptFilter, setDeptFilter] = useState<'all' | Department>('all');
+  const [groupFilter, setGroupFilter] = useState<string>('all');
+  const [projectColFilter, setProjectColFilter] = useState<string>('all');
+  const [search, setSearch] = useState('');
 
   const overAllocated = useMemo(() => {
     return state.members
@@ -96,24 +106,135 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
     return { full, high, free };
   }, [state.members, state.projects]);
 
+  const normalizedSearch = search.toLowerCase().trim();
+
+  const visibleProjects = useMemo(() => {
+    return state.projects.filter((p) => {
+      if (groupFilter !== 'all' && p.groupId !== groupFilter) return false;
+      if (projectColFilter !== 'all' && p.id !== projectColFilter) return false;
+      return true;
+    });
+  }, [state.projects, groupFilter, projectColFilter]);
+
+  const hasSheetFilters =
+    capacityFilter !== 'all' ||
+    roleCategoryFilter !== 'all' ||
+    deptFilter !== 'all' ||
+    groupFilter !== 'all' ||
+    projectColFilter !== 'all';
+
+  const clearSheetFilters = () => {
+    setCapacityFilter('all');
+    setRoleCategoryFilter('all');
+    setDeptFilter('all');
+    setGroupFilter('all');
+    setProjectColFilter('all');
+  };
+
   const filteredMembers = useMemo(() => {
     return state.members.filter((m) => {
       const total = getMemberTotalAllocation(state.projects, m.id);
-      if (capacityFilter === 'full') return total >= MAX_ALLOCATION;
-      if (capacityFilter === 'high') return total >= 70 && total < MAX_ALLOCATION;
-      if (capacityFilter === 'free') return total === 0;
-      return true;
+      if (capacityFilter === 'full' && total < MAX_ALLOCATION) return false;
+      if (capacityFilter === 'high' && (total < 70 || total >= MAX_ALLOCATION)) return false;
+      if (capacityFilter === 'free' && total !== 0) return false;
+      if (roleCategoryFilter !== 'all' && (m.roleCategory ?? 'Dev') !== roleCategoryFilter) {
+        return false;
+      }
+      if (deptFilter !== 'all' && m.department !== deptFilter) return false;
+      if (groupFilter !== 'all') {
+        const isLead = state.groups.some((g) => g.id === groupFilter && g.leadId === m.id);
+        const inGroupProj = state.projects.some(
+          (p) =>
+            p.groupId === groupFilter &&
+            p.allocations.some((a) => a.memberId === m.id && a.pct > 0)
+        );
+        if (!isLead && !inGroupProj) return false;
+      }
+      if (projectColFilter !== 'all') {
+        const inProj = state.projects.some(
+          (p) =>
+            p.id === projectColFilter &&
+            p.allocations.some((a) => a.memberId === m.id && a.pct > 0)
+        );
+        if (!inProj) return false;
+      }
+      if (!normalizedSearch) return true;
+      const memberProjects = state.projects.filter((p) =>
+        p.allocations.some((a) => a.memberId === m.id)
+      );
+      return (
+        m.name.toLowerCase().includes(normalizedSearch) ||
+        m.role.toLowerCase().includes(normalizedSearch) ||
+        (m.roleCategory ?? 'Dev').toLowerCase().includes(normalizedSearch) ||
+        m.department.toLowerCase().includes(normalizedSearch) ||
+        (m.skills ?? []).some((sk) => sk.toLowerCase().includes(normalizedSearch)) ||
+        memberProjects.some((p) => p.title.toLowerCase().includes(normalizedSearch))
+      );
     });
-  }, [state.members, state.projects, capacityFilter]);
+  }, [
+    state.members,
+    state.projects,
+    state.groups,
+    capacityFilter,
+    roleCategoryFilter,
+    deptFilter,
+    groupFilter,
+    projectColFilter,
+    normalizedSearch,
+  ]);
 
   const allTasks = useMemo(() => {
     const list: { project: Project; task: ProjectTask }[] = [];
     state.projects.forEach((p) => {
       if (selectedProjectId !== 'all' && p.id !== selectedProjectId) return;
-      (p.tasks ?? []).forEach((task) => list.push({ project: p, task }));
+      (p.tasks ?? []).forEach((task) => {
+        if (normalizedSearch) {
+          const assignee = task.assigneeId
+            ? state.members.find((m) => m.id === task.assigneeId)
+            : undefined;
+          const matched =
+            task.title.toLowerCase().includes(normalizedSearch) ||
+            task.status.toLowerCase().includes(normalizedSearch) ||
+            task.priority.toLowerCase().includes(normalizedSearch) ||
+            p.title.toLowerCase().includes(normalizedSearch) ||
+            (assignee?.name.toLowerCase().includes(normalizedSearch) ?? false);
+          if (!matched) return;
+        }
+        list.push({ project: p, task });
+      });
     });
     return list;
-  }, [state.projects, selectedProjectId]);
+  }, [state.projects, state.members, selectedProjectId, normalizedSearch]);
+
+  const filteredProjects = useMemo(() => {
+    if (!normalizedSearch) return state.projects;
+    return state.projects.filter((p) => {
+      const grp = state.groups.find((g) => g.id === p.groupId);
+      return (
+        p.title.toLowerCase().includes(normalizedSearch) ||
+        p.status.toLowerCase().includes(normalizedSearch) ||
+        (grp?.name.toLowerCase().includes(normalizedSearch) ?? false) ||
+        (p.tags ?? []).some((tag) => tag.toLowerCase().includes(normalizedSearch)) ||
+        (p.systems ?? []).some((sys) => sys.toLowerCase().includes(normalizedSearch))
+      );
+    });
+  }, [state.projects, state.groups, normalizedSearch]);
+
+  const filteredSystems = useMemo(() => {
+    if (!normalizedSearch) return state.systems;
+    return state.systems.filter((sys) => {
+      const owner = sys.ownerGroupId
+        ? state.groups.find((g) => g.id === sys.ownerGroupId)
+        : undefined;
+      return (
+        sys.name.toLowerCase().includes(normalizedSearch) ||
+        sys.category.toLowerCase().includes(normalizedSearch) ||
+        sys.status.toLowerCase().includes(normalizedSearch) ||
+        (sys.description ?? '').toLowerCase().includes(normalizedSearch) ||
+        (owner?.name.toLowerCase().includes(normalizedSearch) ?? false)
+      );
+    });
+  }, [state.systems, state.groups, normalizedSearch]);
 
   const doneTasks = allTasks.filter((x) => x.task.status === 'Concluída').length;
   const totalFte =
@@ -220,6 +341,51 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
         </div>
       </div>
 
+      {/* Unified Search Bar */}
+      <div className="bg-white rounded-[28px] p-4 sm:p-5 border border-[#E2E8F2] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] flex flex-col lg:flex-row lg:items-center gap-3">
+        <div className="relative flex-1">
+          <Search
+            className="w-4 h-4 text-[#FF5A00] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar na Central: integrante, cargo, habilidade, task, projeto ou sistema..."
+            aria-label="Buscar na Central"
+            className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-[#FAFBFD] border border-[#E2E8F2] text-xs font-medium text-[#0B1E3F] focus:outline-none focus:border-[#FF5A00] focus:bg-white transition-colors"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Limpar busca na Central"
+              className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-[#FF5A00] hover:bg-[#FFF3EB] absolute right-2.5 top-1/2 -translate-y-1/2 transition-colors"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0 text-[11px] font-semibold text-slate-500 px-1">
+          <span>
+            {filteredMembers.length} {filteredMembers.length === 1 ? 'pessoa' : 'pessoas'}
+          </span>
+          <span className="text-slate-300">·</span>
+          <span>
+            {allTasks.length} {allTasks.length === 1 ? 'task' : 'tasks'}
+          </span>
+          <span className="text-slate-300">·</span>
+          <span>
+            {filteredProjects.length} {filteredProjects.length === 1 ? 'projeto' : 'projetos'}
+          </span>
+          <span className="text-slate-300">·</span>
+          <span>
+            {filteredSystems.length} {filteredSystems.length === 1 ? 'sistema' : 'sistemas'}
+          </span>
+        </div>
+      </div>
+
       {/* Alerta explícito se algum integrante estiver acima de 100% */}
       {overAllocated.length > 0 && (
         <div
@@ -252,11 +418,11 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
             <div>
               <h3 className="font-display text-lg font-bold text-[#0B1E3F] flex items-center gap-2">
                 <Table2 className="w-4 h-4 text-[#1D549B]" aria-hidden="true" />
-                Planilha rápida de alocação (Papéis × Projetos × Capacidade total)
+                Planilha de alocação
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Edite diretamente os percentuais de dedicação. O sistema bloqueia qualquer soma acima
-                de 100%.
+                Dedicação por projeto (limite 100%). Role para baixo ou para o lado mantendo nome,
+                projetos e total fixos.
               </p>
             </div>
             {!managerMode && (
@@ -294,137 +460,226 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
               </button>
             ))}
           </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+            <select
+              value={roleCategoryFilter}
+              onChange={(e) => setRoleCategoryFilter(e.target.value as 'all' | RoleCategory)}
+              aria-label="Filtrar planilha por cargo"
+              className="px-3 py-2 rounded-2xl bg-[#FAFBFD] border border-[#E2E8F2] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#FF5A00]"
+            >
+              <option value="all">Cargo: Todos</option>
+              {ROLE_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={deptFilter}
+              onChange={(e) => setDeptFilter(e.target.value as 'all' | Department)}
+              aria-label="Filtrar planilha por área"
+              className="px-3 py-2 rounded-2xl bg-[#FAFBFD] border border-[#E2E8F2] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#FF5A00]"
+            >
+              <option value="all">Área: Todas</option>
+              {DEPARTMENTS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={groupFilter}
+              onChange={(e) => {
+                setGroupFilter(e.target.value);
+                setProjectColFilter('all');
+              }}
+              aria-label="Filtrar planilha por squad"
+              className="px-3 py-2 rounded-2xl bg-[#FAFBFD] border border-[#E2E8F2] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#FF5A00]"
+            >
+              <option value="all">Squad: Todas</option>
+              {state.groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={projectColFilter}
+              onChange={(e) => setProjectColFilter(e.target.value)}
+              aria-label="Filtrar planilha por projeto"
+              className="px-3 py-2 rounded-2xl bg-[#FAFBFD] border border-[#E2E8F2] text-xs font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#FF5A00] max-w-[210px]"
+            >
+              <option value="all">Projeto: Todos</option>
+              {state.projects
+                .filter((p) => groupFilter === 'all' || p.groupId === groupFilter)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title}
+                  </option>
+                ))}
+            </select>
+
+            {hasSheetFilters && (
+              <button
+                type="button"
+                onClick={clearSheetFilters}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[#FFF3EB] text-[#E64D00] hover:bg-[#FF5A00] hover:text-white text-[11px] font-bold transition-colors"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+                Limpar filtros
+              </button>
+            )}
+
+            <span className="ml-auto text-[11px] font-semibold text-slate-500">
+              {filteredMembers.length} de {state.members.length} integrantes ·{' '}
+              {visibleProjects.length} de {state.projects.length} projetos
+            </span>
+          </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[900px]">
+        <div className="max-h-[62vh] overflow-auto">
+          <table className="w-full text-left border-separate border-spacing-0 min-w-[700px]">
             <thead>
-              <tr className="bg-[#F6F8FC] text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-[#EEF2F8]">
-                <th className="px-4 py-3 sticky left-0 bg-[#F6F8FC] z-10 min-w-[220px]">
-                  Integrante / Cargo
+              <tr className="bg-[#F6F8FC] text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <th className="px-4 py-3 sticky top-0 left-0 z-30 bg-[#F6F8FC] border-b border-r border-[#E2E8F2] min-w-[205px]">
+                  Integrante
                 </th>
-                {state.projects.map((p) => {
+                {visibleProjects.map((p) => {
                   const pPct = p.allocations.reduce((s, a) => s + a.pct, 0);
                   const pFte = pPct / 100;
                   return (
-                    <th key={p.id} className="px-2.5 py-3 text-center min-w-[122px]">
+                    <th
+                      key={p.id}
+                      title={`${p.title} · ${pPct}% (${pFte.toFixed(1).replace('.', ',')} FTE · ${p.allocations.length} ${p.allocations.length === 1 ? 'pessoa' : 'pessoas'})`}
+                      className="px-2.5 py-2.5 text-center sticky top-0 z-20 bg-[#F6F8FC] border-b border-[#E2E8F2] min-w-[112px]"
+                    >
                       <div className="flex flex-col items-center gap-0.5">
-                        <span className="text-[11px] font-bold text-[#0B1E3F] normal-case truncate max-w-[114px]">
+                        <span className="text-[11px] font-bold text-[#0B1E3F] normal-case truncate max-w-[104px]">
                           {p.title}
                         </span>
-                        <span className="text-[10px] font-mono text-[#E64D00]">
-                          {pPct}% · {pFte.toFixed(1).replace('.', ',')} FTE
-                        </span>
-                        <span className="text-[9px] font-normal normal-case text-slate-400">
-                          {p.allocations.length}{' '}
-                          {p.allocations.length === 1 ? 'pessoa' : 'pessoas'}
+                        <span className="text-[10px] font-mono font-bold text-[#E64D00]">
+                          {pPct}%
                         </span>
                       </div>
                     </th>
                   );
                 })}
-                <th className="px-4 py-3 text-center min-w-[100px]">Total</th>
-                <th className="px-4 py-3 text-right min-w-[96px]">Mover</th>
+                <th className="px-3 py-3 text-center sticky top-0 right-[86px] z-30 bg-[#F6F8FC] border-b border-l border-[#E2E8F2] min-w-[94px] w-[94px]">
+                  Total
+                </th>
+                <th className="px-3 py-3 text-center sticky top-0 right-0 z-30 bg-[#F6F8FC] border-b border-[#E2E8F2] min-w-[86px] w-[86px]">
+                  Ação
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF2F8] text-xs">
+            <tbody className="text-xs">
               {filteredMembers.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={state.projects.length + 3}
-                    className="px-4 py-8 text-center text-xs text-slate-400"
+                    colSpan={visibleProjects.length + 3}
+                    className="px-4 py-10 text-center text-xs text-slate-400"
                   >
-                    Nenhum integrante encontrado nesta faixa de alocação.
+                    {normalizedSearch
+                      ? `Nenhum integrante encontrado para "${search.trim()}" neste filtro.`
+                      : 'Nenhum integrante encontrado para os filtros aplicados.'}
                   </td>
                 </tr>
               ) : (
-              filteredMembers.map((m) => {
-                const total = getMemberTotalAllocation(state.projects, m.id);
-                const st = getStatusStyle(total);
-                return (
-                  <tr key={m.id} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="px-4 py-2.5 sticky left-0 bg-white z-10">
-                      <button
-                        type="button"
-                        onClick={() => onOpenMemberProfile(m.id)}
-                        className="flex items-center gap-2.5 text-left group"
-                      >
-                        <MemberAvatar
-                          member={m}
-                          className="w-8 h-8 rounded-full text-[10px] shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <p className="font-bold text-[#0B1E3F] group-hover:text-[#FF5A00] truncate">
-                            {m.name}
-                          </p>
-                          <p className="text-[10px] text-slate-500 truncate">
-                            <span className="font-bold text-[#1D549B]">
+                filteredMembers.map((m) => {
+                  const total = getMemberTotalAllocation(state.projects, m.id);
+                  const st = getStatusStyle(total);
+                  return (
+                    <tr key={m.id} className="group hover:bg-[#F8FAFC] transition-colors">
+                      <td className="px-4 py-2 sticky left-0 z-10 bg-white group-hover:bg-[#F8FAFC] border-b border-r border-[#EEF2F8]">
+                        <button
+                          type="button"
+                          onClick={() => onOpenMemberProfile(m.id)}
+                          className="flex items-center gap-2.5 text-left w-full min-w-0"
+                        >
+                          <MemberAvatar
+                            member={m}
+                            className="w-8 h-8 rounded-full text-[10px] shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-[#0B1E3F] group-hover:text-[#FF5A00] truncate leading-tight">
+                              {m.name}
+                            </p>
+                            <span className="inline-block mt-0.5 text-[10px] font-bold text-[#1D549B]">
                               {m.roleCategory ?? 'Dev'}
-                            </span>{' '}
-                            · {m.role}
-                          </p>
-                        </div>
-                      </button>
-                    </td>
-                    {state.projects.map((p) => {
-                      const val = p.allocations.find((a) => a.memberId === m.id)?.pct ?? 0;
-                      return (
-                        <td key={p.id} className="px-2 py-2 text-center">
-                          <select
-                            disabled={!managerMode}
-                            value={val}
-                            aria-label={`Alocação de ${m.name} em ${p.title}`}
-                            onChange={(e) =>
-                              onUpdateAllocationCell(m.id, p.id, Number(e.target.value))
-                            }
-                            className={`w-[74px] px-1.5 py-1.5 rounded-xl border text-center font-mono text-[11px] font-bold transition-colors disabled:opacity-60 ${
-                              val > 0
-                                ? 'bg-[#FFF3EB] border-[#FFD9C2] text-[#E64D00]'
-                                : 'bg-[#F6F8FC] border-[#E2E8F2] text-slate-400'
-                            }`}
+                            </span>
+                          </div>
+                        </button>
+                      </td>
+                      {visibleProjects.map((p) => {
+                        const val = p.allocations.find((a) => a.memberId === m.id)?.pct ?? 0;
+                        return (
+                          <td
+                            key={p.id}
+                            className="px-2 py-2 text-center border-b border-[#EEF2F8]"
                           >
-                            {[0, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 100].map((pct) => (
-                              <option key={pct} value={pct}>
-                                {pct === 0 ? '—' : `${pct}%`}
-                              </option>
-                            ))}
-                            {![0, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 100].includes(val) && (
-                              <option value={val}>{val}%</option>
-                            )}
-                          </select>
-                        </td>
-                      );
-                    })}
-                    <td className="px-3 py-2.5 text-center">
-                      <span
-                        className={`inline-flex items-center justify-center min-w-[54px] px-2.5 py-1 rounded-full font-mono text-[11px] font-bold ${
-                          total >= MAX_ALLOCATION
-                            ? 'bg-rose-50 text-rose-700'
-                            : total >= 70
-                              ? 'bg-[#FFF3EB] text-[#E64D00]'
-                              : 'bg-[#EEF4FC] text-[#1D549B]'
-                        }`}
-                      >
-                        {total}%
-                      </span>
-                      <p className={`text-[9px] font-bold mt-0.5 ${st.textColor}`}>
-                        {Math.max(0, 100 - total)}% livre
-                      </p>
-                    </td>
-                    <td className="px-4 py-2.5 text-right">
-                      <button
-                        type="button"
-                        disabled={!managerMode}
-                        onClick={() => onQuickTransfer(m.id)}
-                        title={`Mover ${m.name} entre projetos`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#EEF4FC] hover:bg-[#1D549B] text-[#1D549B] hover:text-white disabled:opacity-40 text-[11px] font-bold transition-colors"
-                      >
-                        <ArrowLeftRight className="w-3 h-3" /> Mover
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
+                            <select
+                              disabled={!managerMode}
+                              value={val}
+                              aria-label={`Alocação de ${m.name} em ${p.title}`}
+                              onChange={(e) =>
+                                onUpdateAllocationCell(m.id, p.id, Number(e.target.value))
+                              }
+                              className={`w-[72px] px-1.5 py-1.5 rounded-xl border text-center font-mono text-[11px] font-bold transition-colors disabled:opacity-60 ${
+                                val > 0
+                                  ? 'bg-[#FFF3EB] border-[#FFD9C2] text-[#E64D00]'
+                                  : 'bg-[#F6F8FC] border-[#E2E8F2] text-slate-400'
+                              }`}
+                            >
+                              {[0, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 100].map((pct) => (
+                                <option key={pct} value={pct}>
+                                  {pct === 0 ? '—' : `${pct}%`}
+                                </option>
+                              ))}
+                              {![0, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 100].includes(val) && (
+                                <option value={val}>{val}%</option>
+                              )}
+                            </select>
+                          </td>
+                        );
+                      })}
+                      <td className="px-2 py-2 text-center sticky right-[86px] z-10 bg-white group-hover:bg-[#F8FAFC] border-b border-l border-[#EEF2F8]">
+                        <span
+                          className={`inline-flex items-center justify-center min-w-[52px] px-2 py-0.5 rounded-full font-mono text-[11px] font-bold ${
+                            total >= MAX_ALLOCATION
+                              ? 'bg-rose-50 text-rose-700'
+                              : total >= 70
+                                ? 'bg-[#FFF3EB] text-[#E64D00]'
+                                : 'bg-[#EEF4FC] text-[#1D549B]'
+                          }`}
+                        >
+                          {total}%
+                        </span>
+                        <p className={`text-[9px] font-bold mt-0.5 whitespace-nowrap ${st.textColor}`}>
+                          {total > MAX_ALLOCATION
+                            ? `+${total - MAX_ALLOCATION}%`
+                            : total === MAX_ALLOCATION
+                              ? 'Cheio'
+                              : `${100 - total}% livre`}
+                        </p>
+                      </td>
+                      <td className="px-2 py-2 text-center sticky right-0 z-10 bg-white group-hover:bg-[#F8FAFC] border-b border-[#EEF2F8]">
+                        <button
+                          type="button"
+                          disabled={!managerMode}
+                          onClick={() => onQuickTransfer(m.id)}
+                          title={`Mover ${m.name} entre projetos`}
+                          className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full bg-[#EEF4FC] hover:bg-[#1D549B] text-[#1D549B] hover:text-white disabled:opacity-40 text-[11px] font-bold transition-colors"
+                        >
+                          <ArrowLeftRight className="w-3 h-3" /> Mover
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -628,9 +883,14 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
               Status rápido — Projetos
             </h3>
             <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
-              {state.projects.map((p) => {
-                const pFte = p.allocations.reduce((s, a) => s + a.pct, 0) / 100;
-                return (
+              {filteredProjects.length === 0 ? (
+                <p className="text-xs text-slate-400 text-center py-6">
+                  Nenhum projeto encontrado para este filtro.
+                </p>
+              ) : (
+                filteredProjects.map((p) => {
+                  const pFte = p.allocations.reduce((s, a) => s + a.pct, 0) / 100;
+                  return (
                   <div
                     key={p.id}
                     className="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-[#FAFBFD] border border-[#E2E8F2]"
@@ -659,8 +919,9 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
                       ))}
                     </select>
                   </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
 
@@ -670,9 +931,14 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
               Status rápido — Sistemas
             </h3>
             <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
-              {state.systems.map((sys) => {
-                const safeUrl = normalizeSystemUrl(sys.url);
-                return (
+              {filteredSystems.length === 0 ? (
+                <p className="text-xs text-slate-400 text-center py-6">
+                  Nenhum sistema encontrado para este filtro.
+                </p>
+              ) : (
+                filteredSystems.map((sys) => {
+                  const safeUrl = normalizeSystemUrl(sys.url);
+                  return (
                   <div
                     key={sys.id}
                     className="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-[#FAFBFD] border border-[#E2E8F2]"
@@ -708,8 +974,9 @@ export const ManagerHubView: React.FC<ManagerHubViewProps> = ({
                       ))}
                     </select>
                   </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
         </section>

@@ -17,11 +17,17 @@ import {
   AlertTriangle,
   ArrowUpDown,
   BarChart3,
+  Briefcase,
+  CheckCircle2,
+  Clock,
   Download,
   Filter,
   Gauge,
+  Layers,
   RotateCcw,
+  Server,
   SlidersHorizontal,
+  Sparkles,
   TrendingUp,
   UserCheck,
   UserMinus,
@@ -140,11 +146,17 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
   /* -------------------- Dynamic KPIs -------------------- */
   const kpis = useMemo(() => {
     const totals = filteredMembers.map((m) => getMemberTotalAllocation(state.projects, m.id));
-    const avgAlloc =
-      totals.length > 0 ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : 0;
+    const allocatedPctSum = totals.reduce((a, b) => a + b, 0);
+    const allocatedFte = allocatedPctSum / 100;
+    const totalFte = filteredMembers.length;
+    const avgAlloc = totals.length > 0 ? Math.round(allocatedPctSum / totals.length) : 0;
     const freeFte =
       totals.reduce((sum, t) => sum + Math.max(0, MAX_ALLOCATION - t), 0) / 100;
     const atLimit = totals.filter((t) => t >= 100).length;
+    const overLimitMembers = filteredMembers
+      .map((m) => ({ member: m, total: getMemberTotalAllocation(state.projects, m.id) }))
+      .filter((x) => x.total > MAX_ALLOCATION)
+      .sort((a, b) => b.total - a.total);
     const highRisk = totals.filter((t) => t >= 85).length;
     const unassignedCount = totals.filter((t) => t === 0).length;
     const avgProgress =
@@ -153,12 +165,60 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
             filteredProjects.reduce((sum, p) => sum + p.progress, 0) / filteredProjects.length
           )
         : 0;
+    const overdueProjects = filteredProjects.filter((p) => {
+      const info = getDeadlineInfo(p.dueDate, p.status);
+      return p.status !== 'Concluído' && info.isOverdue;
+    }).length;
     const urgentProjects = filteredProjects.filter((p) => {
       const info = getDeadlineInfo(p.dueDate, p.status);
-      return p.status !== 'Concluído' && info.daysRemaining <= 25;
+      return p.status !== 'Concluído' && !info.isOverdue && info.daysRemaining <= 25;
     }).length;
-    return { avgAlloc, freeFte, atLimit, highRisk, unassignedCount, avgProgress, urgentProjects };
-  }, [filteredMembers, filteredProjects, state.projects]);
+
+    const activeSquads = state.groups.filter((g) => (g.status ?? 'Ativa') === 'Ativa').length;
+    const pausedSquads = state.groups.filter((g) => g.status === 'Pausada').length;
+    const closedSquads = state.groups.filter((g) => g.status === 'Encerrada').length;
+
+    let tasksTotal = 0;
+    let tasksDone = 0;
+    let tasksDoing = 0;
+    let tasksTodo = 0;
+    filteredProjects.forEach((p) => {
+      (p.tasks ?? []).forEach((task) => {
+        tasksTotal += 1;
+        if (task.status === 'Concluída') tasksDone += 1;
+        else if (task.status === 'Em andamento') tasksDoing += 1;
+        else tasksTodo += 1;
+      });
+    });
+
+    const sysActive = state.systems.filter((s) => s.status === 'Ativo').length;
+    const sysEvolving = state.systems.filter((s) => s.status === 'Em evolução').length;
+    const sysHomolog = state.systems.filter((s) => s.status === 'Homologação').length;
+
+    return {
+      avgAlloc,
+      allocatedFte,
+      totalFte,
+      freeFte,
+      atLimit,
+      overLimitMembers,
+      highRisk,
+      unassignedCount,
+      avgProgress,
+      overdueProjects,
+      urgentProjects,
+      activeSquads,
+      pausedSquads,
+      closedSquads,
+      tasksTotal,
+      tasksDone,
+      tasksDoing,
+      tasksTodo,
+      sysActive,
+      sysEvolving,
+      sysHomolog,
+    };
+  }, [filteredMembers, filteredProjects, state.projects, state.groups, state.systems]);
 
   /* -------------------- Chart Datasets -------------------- */
   const memberChartData = useMemo(() => {
@@ -261,6 +321,94 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
         };
       });
   }, [filteredProjects]);
+
+  const roleCategoryChartData = useMemo(() => {
+    const colors: Record<RoleCategory, string> = {
+      PO: '#FF5A00',
+      Dev: '#1D549B',
+      QA: '#10B981',
+      DB: '#0EA5E9',
+      'Tech Lead': '#0B1E3F',
+      Gestor: '#8B5CF6',
+      Governança: '#F59E0B',
+    };
+    return ROLE_CATEGORIES.map((cat) => {
+      const mems = state.members.filter((m) => {
+        if ((m.roleCategory ?? 'Dev') !== cat) return false;
+        if (deptFilter !== 'all' && m.department !== deptFilter) return false;
+        return true;
+      });
+      const avgPct =
+        mems.length > 0
+          ? Math.round(
+              mems.reduce((s, m) => s + getMemberTotalAllocation(state.projects, m.id), 0) /
+                mems.length
+            )
+          : 0;
+      const freeCount = mems.filter(
+        (m) => getMemberTotalAllocation(state.projects, m.id) === 0
+      ).length;
+      return {
+        category: cat,
+        pessoas: mems.length,
+        media: avgPct,
+        livres: freeCount,
+        color: colors[cat],
+      };
+    }).filter((d) => d.pessoas > 0);
+  }, [state.members, state.projects, deptFilter]);
+
+  const priorityChartData = useMemo(() => {
+    return (
+      [
+        { name: 'Alta', color: '#E11D48' },
+        { name: 'Média', color: '#FF5A00' },
+        { name: 'Baixa', color: '#1D549B' },
+      ] as const
+    ).map((item) => ({
+      name: item.name,
+      value: filteredProjects.filter((p) => (p.priority ?? 'Média') === item.name).length,
+      color: item.color,
+    }));
+  }, [filteredProjects]);
+
+  const atRiskProjects = useMemo(() => {
+    return filteredProjects
+      .filter((p) => p.status !== 'Concluído')
+      .map((p) => {
+        const deadline = getDeadlineInfo(p.dueDate, p.status);
+        const fte = p.allocations.reduce((s, a) => s + a.pct, 0) / 100;
+        const group = state.groups.find((g) => g.id === p.groupId);
+        const isRisk =
+          deadline.isOverdue ||
+          (deadline.daysRemaining <= 25 && p.progress < 80) ||
+          ((p.priority ?? 'Média') === 'Alta' && p.allocations.length < 3);
+        return { project: p, deadline, fte, group, isRisk };
+      })
+      .filter((x) => x.isRisk)
+      .sort((a, b) => a.deadline.daysRemaining - b.deadline.daysRemaining)
+      .slice(0, 6);
+  }, [filteredProjects, state.groups]);
+
+  const topSkills = useMemo(() => {
+    const counts = new Map<string, number>();
+    filteredMembers.forEach((m) => {
+      m.skills.forEach((sk) => {
+        const clean = sk.trim();
+        if (clean) counts.set(clean, (counts.get(clean) ?? 0) + 1);
+      });
+    });
+    return Array.from(counts.entries())
+      .map(([skill, count]) => ({ skill, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+  }, [filteredMembers]);
+
+  const unassignedMembers = useMemo(() => {
+    return filteredMembers
+      .filter((m) => getMemberTotalAllocation(state.projects, m.id) === 0)
+      .slice(0, 8);
+  }, [filteredMembers, state.projects]);
 
   /* -------------------- Actionable Capacity Table -------------------- */
   const tableRows = useMemo(() => {
@@ -546,6 +694,100 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
           </div>
           <p className="text-xs text-slate-500 mt-1">
             {filteredProjects.length} {t('nav.projects').toLowerCase()}
+          </p>
+        </div>
+      </div>
+
+      {/* Over-100% alert banner if any person exceeds capacity */}
+      {kpis.overLimitMembers.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-3xl bg-rose-50 border border-rose-300 p-4 sm:p-5 flex items-start gap-3 text-rose-800 shadow-sm"
+        >
+          <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="text-xs space-y-1">
+            <p className="font-bold text-sm text-rose-800">
+              Erro de alocação: {kpis.overLimitMembers.length}{' '}
+              {kpis.overLimitMembers.length === 1 ? 'pessoa excede' : 'pessoas excedem'} 100%
+            </p>
+            <p className="text-rose-700">
+              {kpis.overLimitMembers
+                .map((x) => `${x.member.name} (${x.total}% · +${x.total - MAX_ALLOCATION}%)`)
+                .join(' · ')}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Secondary Executive Strip: FTE Utilizado, Squads, Tasks, Sistemas & Prazos */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="bg-white rounded-3xl p-4 border border-[#C9DCF3] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.05)] space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-500">Capacidade alocada (FTE)</span>
+            <Briefcase className="w-4 h-4 text-[#1D549B]" aria-hidden="true" />
+          </div>
+          <p className="font-display text-2xl font-bold text-[#0B1E3F] tabular-nums">
+            {kpis.allocatedFte.toFixed(1).replace('.', ',')}{' '}
+            <span className="text-xs font-semibold text-slate-400">
+              / {kpis.totalFte.toFixed(1).replace('.', ',')} FTE
+            </span>
+          </p>
+          <div className="w-full h-2 bg-[#EEF2F8] rounded-full overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#1D549B] to-[#FF5A00] transition-all"
+              style={{
+                width: `${kpis.totalFte > 0 ? Math.min(100, Math.round((kpis.allocatedFte / kpis.totalFte) * 100)) : 0}%`,
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="bg-white rounded-3xl p-4 border border-[#E2E8F2] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.05)] space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-500">Squads no portfólio</span>
+            <Layers className="w-4 h-4 text-[#FF5A00]" aria-hidden="true" />
+          </div>
+          <p className="font-display text-2xl font-bold text-[#0B1E3F] tabular-nums">
+            {state.groups.length}
+          </p>
+          <p className="text-[11px] text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5">
+            <span className="text-emerald-700 font-bold">{kpis.activeSquads} ativas</span>
+            <span>{kpis.pausedSquads} pausadas</span>
+            {kpis.closedSquads > 0 && <span>{kpis.closedSquads} encerradas</span>}
+          </p>
+        </div>
+
+        <div className="bg-white rounded-3xl p-4 border border-emerald-200 shadow-[0_6px_24px_-4px_rgba(11,30,63,0.05)] space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-500">Tasks dos projetos</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+          </div>
+          <p className="font-display text-2xl font-bold text-emerald-700 tabular-nums">
+            {kpis.tasksDone}
+            <span className="text-xs font-semibold text-slate-400"> / {kpis.tasksTotal}</span>
+          </p>
+          <p className="text-[11px] text-slate-500">
+            {kpis.tasksTotal > 0 ? Math.round((kpis.tasksDone / kpis.tasksTotal) * 100) : 0}%
+            concluídas · {kpis.tasksDoing} em andamento
+          </p>
+        </div>
+
+        <div className="bg-white rounded-3xl p-4 border border-[#FFD9C2] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.05)] space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-500">Sistemas & prazos</span>
+            <Server className="w-4 h-4 text-[#E64D00]" aria-hidden="true" />
+          </div>
+          <p className="font-display text-2xl font-bold text-[#0B1E3F] tabular-nums">
+            {state.systems.length}{' '}
+            <span className="text-xs font-semibold text-emerald-700">({kpis.sysActive} ativos)</span>
+          </p>
+          <p className="text-[11px] flex flex-wrap gap-x-2">
+            <span className={kpis.overdueProjects > 0 ? 'text-rose-600 font-bold' : 'text-slate-500'}>
+              {kpis.overdueProjects} atrasados
+            </span>
+            <span className="text-[#E64D00] font-semibold">
+              {kpis.urgentProjects} em até 25d
+            </span>
           </p>
         </div>
       </div>
@@ -984,6 +1226,312 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Charts Row 3: Distribuição & Carga por Cargo + Prioridade & Tasks */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white rounded-[28px] border border-[#E2E8F2] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 className="font-display text-lg font-bold text-[#0B1E3F]">
+                Pessoas e média de alocação por cargo
+              </h3>
+              <p className="text-xs text-slate-500">
+                Clique em uma barra para filtrar o Dashboard por cargo (PO, Dev, QA, DB, Tech Lead, Gestor, Governança).
+              </p>
+            </div>
+            {roleCategoryFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setRoleCategoryFilter('all')}
+                className="px-3 py-1 rounded-full bg-[#EEF4FC] text-[#1D549B] text-[11px] font-bold hover:bg-[#DCE7F6]"
+              >
+                Cargo: {roleCategoryFilter} (limpar)
+              </button>
+            )}
+          </div>
+          <div className="h-[260px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={roleCategoryChartData}
+                margin={{ top: 8, right: 16, left: -12, bottom: 8 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8EFF9" vertical={false} />
+                <XAxis
+                  dataKey="category"
+                  tick={{ fontSize: 11, fill: '#475569', fontWeight: 700 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#64748B' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: '#EEF4FC', opacity: 0.6 }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const d = payload[0].payload as (typeof roleCategoryChartData)[number];
+                    return (
+                      <div className="rounded-2xl bg-[#0B1E3F] text-white p-3 shadow-xl text-xs space-y-1">
+                        <p className="font-bold">{d.category}</p>
+                        <p>Integrantes: <strong>{d.pessoas}</strong></p>
+                        <p>Média alocada: <strong className="text-[#FF7A2F]">{d.media}%</strong></p>
+                        <p>Sem alocação (0%): <strong className="text-emerald-300">{d.livres}</strong></p>
+                      </div>
+                    );
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 600 }} />
+                <Bar
+                  dataKey="media"
+                  name="Média alocada (%)"
+                  radius={[8, 8, 4, 4]}
+                  maxBarSize={36}
+                  cursor="pointer"
+                  onClick={(data) => {
+                    const cat = (data?.payload as { category?: RoleCategory } | undefined)?.category;
+                    if (cat) {
+                      setRoleCategoryFilter((prev) => (prev === cat ? 'all' : cat));
+                    }
+                  }}
+                >
+                  {roleCategoryChartData.map((entry) => (
+                    <Cell
+                      key={entry.category}
+                      fill={entry.color}
+                      stroke={roleCategoryFilter === entry.category ? '#0B1E3F' : 'none'}
+                      strokeWidth={2}
+                    />
+                  ))}
+                </Bar>
+                <Bar
+                  dataKey="pessoas"
+                  name="Qtd. pessoas"
+                  fill="#94A3B8"
+                  radius={[8, 8, 4, 4]}
+                  maxBarSize={24}
+                  cursor="pointer"
+                  onClick={(data) => {
+                    const cat = (data?.payload as { category?: RoleCategory } | undefined)?.category;
+                    if (cat) {
+                      setRoleCategoryFilter((prev) => (prev === cat ? 'all' : cat));
+                    }
+                  }}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Prioridade dos Projetos & Execução de Tasks */}
+        <div className="bg-white rounded-[28px] border border-[#E2E8F2] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] p-5 sm:p-6 flex flex-col justify-between gap-5">
+          <div className="space-y-3">
+            <div>
+              <h3 className="font-display text-lg font-bold text-[#0B1E3F]">
+                Prioridade dos projetos
+              </h3>
+              <p className="text-xs text-slate-500">
+                Distribuição entre Alta, Média e Baixa prioridade.
+              </p>
+            </div>
+            <div className="space-y-2.5">
+              {priorityChartData.map((item) => {
+                const pct =
+                  filteredProjects.length > 0
+                    ? Math.round((item.value / filteredProjects.length) * 100)
+                    : 0;
+                return (
+                  <div key={item.name} className="space-y-1">
+                    <div className="flex justify-between text-xs font-bold">
+                      <span className="text-[#0B1E3F]">{item.name}</span>
+                      <span className="text-slate-500 tabular-nums">
+                        {item.value} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="w-full h-2.5 bg-[#EEF2F8] rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{ width: `${pct}%`, backgroundColor: item.color }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#EEF2F8] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h4 className="font-display text-sm font-bold text-[#0B1E3F]">Execução das tasks</h4>
+              <span className="text-xs font-mono font-bold text-emerald-700">
+                {kpis.tasksTotal > 0 ? Math.round((kpis.tasksDone / kpis.tasksTotal) * 100) : 0}%
+              </span>
+            </div>
+            <div className="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex">
+              {kpis.tasksTotal > 0 && (
+                <>
+                  <div
+                    className="h-full bg-emerald-500"
+                    style={{ width: `${(kpis.tasksDone / kpis.tasksTotal) * 100}%` }}
+                    title={`Concluídas: ${kpis.tasksDone}`}
+                  />
+                  <div
+                    className="h-full bg-[#FF5A00]"
+                    style={{ width: `${(kpis.tasksDoing / kpis.tasksTotal) * 100}%` }}
+                    title={`Em andamento: ${kpis.tasksDoing}`}
+                  />
+                  <div
+                    className="h-full bg-[#94A3B8]"
+                    style={{ width: `${(kpis.tasksTodo / kpis.tasksTotal) * 100}%` }}
+                    title={`A fazer: ${kpis.tasksTodo}`}
+                  />
+                </>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-3 text-[11px] font-semibold text-slate-600">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" /> {kpis.tasksDone} concluídas
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#FF5A00]" /> {kpis.tasksDoing} em andamento
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#94A3B8]" /> {kpis.tasksTodo} a fazer
+              </span>
+            </div>
+
+            <div className="pt-2 flex flex-wrap gap-1.5 text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                {kpis.sysActive} sist. ativos
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-[#EEF4FC] text-[#1D549B] border border-[#C9DCF3]">
+                {kpis.sysEvolving} em evolução
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-[#FFF3EB] text-[#E64D00] border border-[#FFD9C2]">
+                {kpis.sysHomolog} homologação
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Radar do Gestor: Projetos em Risco + Pessoas Livres + Top Habilidades */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="bg-white rounded-[28px] border border-rose-200 shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] p-5 sm:p-6 space-y-3">
+          <h3 className="font-display text-base font-bold text-[#0B1E3F] flex items-center gap-2">
+            <Clock className="w-4 h-4 text-rose-600" aria-hidden="true" />
+            Projetos em risco / prazo crítico
+          </h3>
+          {atRiskProjects.length === 0 ? (
+            <p className="text-xs text-slate-500 py-4">
+              Nenhum projeto atrasado ou em risco crítico no filtro atual.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {atRiskProjects.map(({ project, deadline, fte, group }) => (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => group && onOpenGroupDetail(group.id)}
+                  className="w-full text-left p-3 rounded-2xl bg-[#FAFBFD] hover:bg-rose-50/70 border border-[#E2E8F2] hover:border-rose-200 transition-colors space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#0B1E3F] truncate">
+                      {project.title}
+                    </span>
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${deadline.badgeClass}`}
+                    >
+                      {deadline.shortLabel}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 truncate">
+                    {group?.name ?? 'Sem squad'} · {project.progress}% ·{' '}
+                    {fte.toFixed(1).replace('.', ',')} FTE · Prioridade {project.priority ?? 'Média'}
+                  </p>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white rounded-[28px] border border-[#C9DCF3] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] p-5 sm:p-6 space-y-3">
+          <h3 className="font-display text-base font-bold text-[#0B1E3F] flex items-center gap-2">
+            <UserMinus className="w-4 h-4 text-[#1D549B]" aria-hidden="true" />
+            Pessoas disponíveis (0%)
+          </h3>
+          {unassignedMembers.length === 0 ? (
+            <p className="text-xs text-slate-500 py-4">
+              Todo o time filtrado está alocado em pelo menos um projeto.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {unassignedMembers.map((m) => (
+                <div
+                  key={m.id}
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#F4F8FE] border border-[#C9DCF3]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onOpenMemberProfile(m.id)}
+                    className="flex items-center gap-2.5 min-w-0 text-left group"
+                  >
+                    <MemberAvatar member={m} className="w-8 h-8 rounded-full text-[10px] shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#0B1E3F] group-hover:text-[#FF5A00] truncate">
+                        {m.name}
+                      </p>
+                      <p className="text-[10px] text-slate-500 truncate">
+                        {m.roleCategory ?? 'Dev'} · {m.department}
+                      </p>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onManageAllocation(m.id)}
+                    className="px-2.5 py-1 rounded-full bg-white hover:bg-[#FF5A00] text-[#E64D00] hover:text-white border border-[#FFD9C2] text-[10px] font-bold transition-colors shrink-0"
+                  >
+                    Alocar
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white rounded-[28px] border border-[#FFD9C2] shadow-[0_6px_24px_-4px_rgba(11,30,63,0.06)] p-5 sm:p-6 space-y-3">
+          <h3 className="font-display text-base font-bold text-[#0B1E3F] flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#FF5A00]" aria-hidden="true" />
+            Top habilidades do time
+          </h3>
+          {topSkills.length === 0 ? (
+            <p className="text-xs text-slate-500 py-4">Nenhuma habilidade cadastrada.</p>
+          ) : (
+            <div className="space-y-2">
+              {topSkills.map(({ skill, count }) => {
+                const maxCount = topSkills[0]?.count || 1;
+                return (
+                  <div key={skill} className="space-y-1">
+                    <div className="flex justify-between text-xs font-semibold">
+                      <span className="text-[#0B1E3F] truncate">{skill}</span>
+                      <span className="text-slate-500 tabular-nums shrink-0">
+                        {count} {count === 1 ? 'pessoa' : 'pessoas'}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-[#FFF3EB] rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#FF7A2F] to-[#FF5A00]"
+                        style={{ width: `${Math.round((count / maxCount) * 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* Actionable Capacity Distribution Table ("Onde falta ou sobra gente") */}
       <div

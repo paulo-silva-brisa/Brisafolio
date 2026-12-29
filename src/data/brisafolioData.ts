@@ -352,10 +352,10 @@ function buildSeedWeeklyEvents(): WeeklySummaryEvent[] {
       timestamp: ts(dayInWeek(0, 2), '14:20'),
       category: 'Alocação',
       title: 'Reforço de capacidade no Pix Recorrente',
-      description: 'Realocação de 20% da dedicação de Lucas Almeida para acelerar a validação de cobranças recorrentes sem ultrapassar 100%.',
+      description: 'Realocação de 20% da dedicação de Lucas Ferreira para acelerar a validação de cobranças recorrentes sem ultrapassar 100%.',
       memberId: 'm-lucas',
-      projectId: 'prj-pix-recorrente',
-      groupId: 'grp-core',
+      projectId: 'prj-pix',
+      groupId: 'grp-comercial',
       impact: 'Positivo',
     },
     {
@@ -386,7 +386,7 @@ function buildSeedWeeklyEvents(): WeeklySummaryEvent[] {
       category: 'Sistema',
       title: 'Gateway Pix atualizado para homologação final',
       description: 'Monitoramento e testes de carga validados com o time de plataforma antes da virada prevista.',
-      groupId: 'grp-core',
+      groupId: 'grp-comercial',
       impact: 'Neutro',
     },
     {

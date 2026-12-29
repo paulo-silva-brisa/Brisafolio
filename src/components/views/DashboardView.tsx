@@ -214,7 +214,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <span className="font-semibold text-[#1D549B]">
               {stats.byStatus['Em andamento']} em andamento
             </span>{' '}
-            · {stats.byStatus.Planejado} plan. · {stats.byStatus.Concluído} concl.
+            · {stats.byStatus['Em revisão']} rev. · {stats.byStatus.Planejado} plan. ·{' '}
+            {stats.byStatus.Concluído} concl.
           </p>
         </div>
 

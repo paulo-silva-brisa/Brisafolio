@@ -226,7 +226,11 @@ interface EditAllocationModalProps {
   memberId: string | null;
   state: BrisafolioState;
   onClose: () => void;
-  onSave: (memberId: string, allocationsByProject: Record<string, number>) => void;
+  onSave: (
+    memberId: string,
+    allocationsByProject: Record<string, number>,
+    datesByProject?: Record<string, { startDate?: string; endDate?: string }>
+  ) => void;
 }
 
 export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
@@ -242,17 +246,26 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
   );
 
   const [values, setValues] = useState<Record<string, number>>({});
+  const [dates, setDates] = useState<Record<string, { startDate: string; endDate: string }>>({});
   const [addProjectId, setAddProjectId] = useState('');
   const [exceedHint, setExceedHint] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || !memberId) return;
     const next: Record<string, number> = {};
+    const nextDates: Record<string, { startDate: string; endDate: string }> = {};
     state.projects.forEach((p) => {
       const al = p.allocations.find((a) => a.memberId === memberId);
-      if (al) next[p.id] = al.pct;
+      if (al) {
+        next[p.id] = al.pct;
+        nextDates[p.id] = {
+          startDate: al.startDate ?? p.startDate ?? '',
+          endDate: al.endDate ?? p.dueDate ?? '',
+        };
+      }
     });
     setValues(next);
+    setDates(nextDates);
     setAddProjectId('');
     setExceedHint(null);
   }, [open, memberId, state.projects]);
@@ -283,8 +296,25 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
     setExceedHint(null);
   };
 
+  const updateDate = (projectId: string, field: 'startDate' | 'endDate', value: string) => {
+    setDates((prev) => ({
+      ...prev,
+      [projectId]: {
+        startDate: prev[projectId]?.startDate ?? '',
+        endDate: prev[projectId]?.endDate ?? '',
+        [field]: value,
+      },
+    }));
+    setExceedHint(null);
+  };
+
   const handleRemoveProject = (projectId: string) => {
     setValues((prev) => {
+      const copy = { ...prev };
+      delete copy[projectId];
+      return copy;
+    });
+    setDates((prev) => {
       const copy = { ...prev };
       delete copy[projectId];
       return copy;
@@ -293,7 +323,15 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
 
   const handleAddProject = () => {
     if (!addProjectId) return;
+    const proj = state.projects.find((p) => p.id === addProjectId);
     setValues((prev) => ({ ...prev, [addProjectId]: Math.min(20, remaining) || 10 }));
+    setDates((prev) => ({
+      ...prev,
+      [addProjectId]: {
+        startDate: proj?.startDate ?? '',
+        endDate: proj?.dueDate ?? '',
+      },
+    }));
     setAddProjectId('');
   };
 
@@ -305,7 +343,16 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
       );
       return;
     }
-    onSave(member.id, values);
+    for (const proj of allocatedProjects) {
+      const d = dates[proj.id];
+      if (d?.startDate && d?.endDate && d.endDate < d.startDate) {
+        setExceedHint(
+          `Erro de período em "${proj.title}": a data final não pode ser anterior à data inicial.`
+        );
+        return;
+      }
+    }
+    onSave(member.id, values, dates);
     onClose();
   };
 
@@ -431,6 +478,28 @@ export const EditAllocationModal: React.FC<EditAllocationModalProps> = ({
                       />
                       <span className="text-xs font-bold text-slate-400">%</span>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#E6EDF7]">
+                    <label className="flex flex-col gap-1">
+                      <span className="text-[10px] font-bold text-slate-500">Início da alocação</span>
+                      <input
+                        type="date"
+                        value={dates[proj.id]?.startDate ?? ''}
+                        onChange={(e) => updateDate(proj.id, 'startDate', e.target.value)}
+                        aria-label={`Data de início em ${proj.title}`}
+                        className="px-2.5 py-1.5 rounded-xl bg-white border border-[#DCE5F2] text-[11px] font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#FF5A00]"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-[10px] font-bold text-slate-500">Fim da alocação</span>
+                      <input
+                        type="date"
+                        value={dates[proj.id]?.endDate ?? ''}
+                        onChange={(e) => updateDate(proj.id, 'endDate', e.target.value)}
+                        aria-label={`Data de fim em ${proj.title}`}
+                        className="px-2.5 py-1.5 rounded-xl bg-white border border-[#DCE5F2] text-[11px] font-semibold text-[#0B1E3F] focus:outline-none focus:border-[#FF5A00]"
+                      />
+                    </label>
                   </div>
                 </div>
               );
